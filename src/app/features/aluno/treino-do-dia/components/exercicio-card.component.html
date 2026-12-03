@@ -1,0 +1,54 @@
+<la-surface [padding]="'sm'" [class.nao-feito]="exercicio().naoFeito">
+  <header class="cabecalho">
+    <h3 class="nome">{{ p().nome }}</h3>
+    <la-rpe-badge [min]="p().rpeMin" [max]="p().rpeMax" />
+  </header>
+  @if (resumo()) {
+    <p class="prescricao">{{ resumo() }}</p>
+  }
+
+  <div class="series" role="group" [attr.aria-label]="'Séries de ' + p().nome">
+    <div class="rotulos" aria-hidden="true">
+      <span>Nº</span><span>Peso (kg)</span><span>Reps</span><span>Feita</span><span></span>
+    </div>
+    @for (serie of series(); track serie.numero) {
+      <la-serie-row
+        [serie]="serie"
+        [nomeExercicio]="p().nome"
+        [sugestao]="sugestao()"
+        [dicaRepeticoes]="dicaReps()"
+        [status]="statusDaSerie(serie.numero)"
+        [desabilitada]="exercicio().naoFeito"
+        (alterada)="onSerie(serie.numero, $event)"
+      />
+    }
+  </div>
+
+  <div class="acoes-series">
+    <button type="button" class="link" [disabled]="exercicio().naoFeito" (click)="onAdicionar()">
+      <mat-icon aria-hidden="true">add</mat-icon> Adicionar série
+    </button>
+    @if (podeRemover()) {
+      <button type="button" class="link" (click)="onRemover()">
+        <mat-icon aria-hidden="true">remove</mat-icon> Remover série {{ series().length }}
+      </button>
+    }
+  </div>
+
+  <div class="rodape">
+    <label class="nao-fiz">
+      <input type="checkbox" [checked]="exercicio().naoFeito" (change)="onNaoFeito($event)" />
+      Não fiz este exercício
+    </label>
+    <label class="intervalo">
+      <span>Intervalo</span>
+      <input
+        type="text"
+        autocomplete="off"
+        placeholder="ex.: 2 min"
+        [value]="p().intervaloTexto ?? ''"
+        (input)="onIntervalo($event)"
+      />
+    </label>
+  </div>
+</la-surface>

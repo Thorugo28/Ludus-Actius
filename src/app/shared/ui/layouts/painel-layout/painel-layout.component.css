@@ -1,0 +1,110 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-bg-muted);
+}
+
+.cabecalho {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-16);
+  padding: env(safe-area-inset-top, 0) var(--space-3) 0 var(--space-2);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-on-inverse);
+  border-bottom: var(--border-width-thin) solid var(--color-border-on-inverse);
+  z-index: var(--z-header);
+}
+
+.menu,
+.sair {
+  --mat-icon-button-icon-color: var(--color-text-on-inverse);
+  --mat-button-text-label-text-color: var(--color-text-on-inverse-muted);
+}
+
+.cabecalho :focus-visible {
+  outline-color: var(--color-focus-ring-on-inverse);
+}
+
+.logo {
+  color: inherit;
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.usuario {
+  display: none;
+  color: var(--color-text-on-inverse-muted);
+  font-size: var(--font-sm);
+}
+
+.corpo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.lateral {
+  flex-shrink: 0;
+  width: var(--sidenav-width);
+  overflow-y: auto;
+  background: var(--color-bg-inverse);
+  transition: width var(--duration-normal) var(--easing-standard);
+}
+
+.lateral.recolhida {
+  width: var(--sidenav-width-collapsed);
+}
+
+/* Única área de rolagem do conteúdo. */
+.conteudo {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.conteudo:focus {
+  outline: none;
+}
+
+.pagina {
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding: var(--space-6) max(var(--space-4), 3vw);
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0));
+}
+
+/* Celular: gaveta sobre o conteúdo. */
+:host(.celular) .lateral {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: var(--z-drawer);
+  box-shadow: var(--shadow-xl);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform var(--duration-normal) var(--easing-standard),
+    visibility var(--duration-normal);
+}
+
+:host(.celular) .lateral.aberta {
+  transform: none;
+  visibility: visible;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-drawer);
+  background: var(--color-scrim);
+}
+
+@media (min-width: 37.5em) {
+  .usuario {
+    display: inline;
+  }
+}

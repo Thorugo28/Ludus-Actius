@@ -1,0 +1,36 @@
+// Ajustes de tokens dos componentes Material (docs/front/03-design-system.md §5).
+// Único lugar para mexer em Material; CSS de componente não usa ::ng-deep.
+@use '@angular/material' as mat;
+
+html {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--color-brand),
+      filled-label-text-color: var(--color-text-on-brand),
+      outlined-label-text-color: var(--color-brand),
+      text-label-text-color: var(--color-brand),
+      filled-container-shape: var(--radius-md),
+      outlined-container-shape: var(--radius-md),
+      text-container-shape: var(--radius-md),
+    )
+  );
+
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--radius-lg),
+    )
+  );
+
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--color-bg-inverse),
+      supporting-text-color: var(--color-text-on-inverse),
+      button-color: var(--color-brand-on-dark),
+    )
+  );
+}
+
+// Ícones: Material Symbols (carregado no index.html).
+.mat-icon.material-symbols-outlined {
+  font-size: var(--icon-md);
+}

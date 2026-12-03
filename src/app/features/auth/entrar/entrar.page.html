@@ -1,0 +1,22 @@
+<main id="conteudo" class="tela">
+  <div class="cartao">
+    <a [routerLink]="rotas.home" class="logo" aria-label="Voltar para o site">
+      <la-logo [mostrarNome]="false" />
+    </a>
+    <h1 class="titulo">LUDUS ACTIUS</h1>
+    <p class="texto">Entre com a conta Google cadastrada pelo seu treinador.</p>
+
+    <button mat-stroked-button type="button" class="google" disabled>Entrar com Google</button>
+    <p class="nota">O login com Google chega na etapa 3.</p>
+
+    <div class="demo" role="group" aria-labelledby="demo-titulo">
+      <p id="demo-titulo" class="nota">Modo de demonstração: escolha o perfil.</p>
+      <div class="linha">
+        <button mat-flat-button type="button" (click)="onEntrarComo('aluno')">Sou aluno</button>
+        <button mat-flat-button type="button" (click)="onEntrarComo('treinador')">
+          Sou treinador
+        </button>
+      </div>
+    </div>
+  </div>
+</main>

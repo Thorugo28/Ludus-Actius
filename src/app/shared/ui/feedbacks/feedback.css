@@ -1,0 +1,35 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-10) var(--space-4);
+  max-width: var(--content-max-width-narrow);
+  margin-inline: auto;
+}
+
+.icone {
+  width: var(--space-12);
+  height: var(--space-12);
+  font-size: var(--space-12);
+  color: var(--color-text-secondary);
+}
+
+.titulo {
+  font-size: var(--font-xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.mensagem {
+  color: var(--color-text-secondary);
+  max-width: 36ch;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}

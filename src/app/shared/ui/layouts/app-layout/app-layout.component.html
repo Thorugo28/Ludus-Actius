@@ -1,0 +1,31 @@
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="cabecalho">
+  <la-logo class="logo" fundo="escuro" tamanho="sm" [mostrarNome]="false" />
+  <h1 class="titulo">{{ titulo() }}</h1>
+  <button
+    type="button"
+    class="avatar"
+    [matMenuTriggerFor]="menuConta"
+    [attr.aria-label]="'Conta de ' + (perfil()?.nome ?? 'usuário')"
+  >
+    {{ iniciais() }}
+  </button>
+  <mat-menu #menuConta="matMenu" xPosition="before">
+    <div class="conta" aria-hidden="true">
+      <strong>{{ perfil()?.nome }}</strong>
+      <small>{{ perfil()?.email }}</small>
+    </div>
+    <button mat-menu-item type="button" (click)="onSair()">
+      <mat-icon aria-hidden="true">logout</mat-icon>
+      <span>Sair</span>
+    </button>
+  </mat-menu>
+</header>
+
+<la-bottom-nav class="navegacao" [itens]="itens" rotulo="Navegação do aluno" />
+
+<main id="conteudo" class="conteudo" tabindex="-1">
+  <div class="coluna">
+    <router-outlet />
+  </div>
+</main>

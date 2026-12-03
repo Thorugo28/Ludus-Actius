@@ -1,0 +1,108 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-bg-page);
+}
+
+.faixa {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding-inline: max(var(--space-4), env(safe-area-inset-left, 0));
+}
+
+.cabecalho {
+  flex-shrink: 0;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-on-inverse);
+  padding-top: env(safe-area-inset-top, 0);
+}
+
+.cabecalho .faixa {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--space-16);
+}
+
+.logo {
+  color: inherit;
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.links {
+  display: none;
+  gap: var(--space-5);
+}
+
+.links a {
+  color: var(--color-text-on-inverse-muted);
+  text-decoration: none;
+  font-weight: var(--font-weight-medium);
+}
+
+.links a:hover,
+.links a.ativo {
+  color: var(--color-text-on-inverse);
+}
+
+.links a.ativo {
+  text-decoration: underline;
+  text-decoration-color: var(--color-brand-on-dark);
+  text-underline-offset: var(--space-1);
+}
+
+.cabecalho a:focus-visible {
+  outline-color: var(--color-focus-ring-on-inverse);
+}
+
+.entrar {
+  --mat-button-outlined-label-text-color: var(--color-text-on-inverse);
+  --mat-button-outlined-outline-color: var(--color-border-on-inverse);
+}
+
+/* Única área de rolagem. */
+.conteudo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.conteudo:focus {
+  outline: none;
+}
+
+.pagina {
+  flex: 1 0 auto;
+}
+
+.rodape {
+  flex-shrink: 0;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-on-inverse-muted);
+  font-size: var(--font-sm);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.rodape-faixa {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+  border-top: var(--border-width-thin) solid var(--color-border-on-inverse);
+}
+
+.versao {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 37.5em) {
+  .links {
+    display: flex;
+  }
+}

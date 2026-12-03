@@ -1,0 +1,90 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.titulo {
+  font-size: var(--font-lg);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-2);
+}
+
+.nota {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-3);
+}
+
+.recomendacoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.escala {
+  margin: 0;
+}
+
+.escala div {
+  display: grid;
+  grid-template-columns: var(--space-10) minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.escala div:last-child {
+  border-bottom: 0;
+}
+
+.escala dt {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.escala dd {
+  margin: 0;
+}
+
+.tabela {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: var(--space-2);
+  text-align: right;
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+thead th {
+  vertical-align: bottom;
+  font-size: var(--font-sm);
+  color: var(--color-text-heading);
+}
+
+thead small {
+  display: block;
+  font-size: var(--font-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+}
+
+th:first-child {
+  text-align: left;
+}
+
+tbody th {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}

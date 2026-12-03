@@ -1,0 +1,44 @@
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="cabecalho">
+  <button
+    mat-icon-button
+    type="button"
+    class="menu"
+    aria-controls="painel-nav"
+    [attr.aria-expanded]="menuExpandido()"
+    [attr.aria-label]="menuExpandido() ? 'Recolher menu' : 'Abrir menu'"
+    (click)="onAlternarMenu()"
+  >
+    <mat-icon aria-hidden="true">{{ isCelular() && gavetaAberta() ? 'close' : 'menu' }}</mat-icon>
+  </button>
+  <a class="logo" [routerLink]="rotas.painel.alunos" aria-label="Painel do treinador">
+    <la-logo fundo="escuro" tamanho="sm" />
+  </a>
+  <span class="usuario">{{ perfil()?.nome }}</span>
+  <button mat-button type="button" class="sair" (click)="onSair()">
+    <mat-icon aria-hidden="true">logout</mat-icon>
+    Sair
+  </button>
+</header>
+
+<div class="corpo">
+  @if (isCelular() && gavetaAberta()) {
+    <div class="scrim" aria-hidden="true" (click)="fecharGaveta()"></div>
+  }
+  <aside
+    id="painel-nav"
+    class="lateral"
+    [class.recolhida]="navRecolhida()"
+    [class.aberta]="gavetaAberta()"
+    [attr.inert]="navVisivel() ? null : ''"
+  >
+    <la-side-nav [itens]="itens" [recolhida]="navRecolhida()" (navegou)="fecharGaveta()" />
+  </aside>
+
+  <main id="conteudo" class="conteudo" tabindex="-1">
+    <div class="pagina">
+      <la-breadcrumb />
+      <router-outlet />
+    </div>
+  </main>
+</div>

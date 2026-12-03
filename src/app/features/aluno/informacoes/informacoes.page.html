@@ -1,0 +1,71 @@
+@if (error(); as erro) {
+  <la-error-retry [erro]="erro" (tentarDeNovo)="onTentarDeNovo()" />
+} @else if (informacoes(); as info) {
+  <la-surface>
+    <section aria-labelledby="recomendacoes">
+      <h2 id="recomendacoes" class="titulo">Recomendações</h2>
+      <ol class="recomendacoes">
+        @for (r of info.recomendacoes; track $index) {
+          <li>{{ r }}</li>
+        }
+      </ol>
+    </section>
+  </la-surface>
+
+  <la-surface>
+    <section aria-labelledby="escala-rpe">
+      <h2 id="escala-rpe" class="titulo">Escala de RPE</h2>
+      <p class="nota">RPE é o esforço percebido na série. O treinador indica o RPE alvo.</p>
+      <dl class="escala">
+        @for (item of escalaRpe; track item.rpe) {
+          <div>
+            <dt>{{ item.rpe }}</dt>
+            <dd>{{ item.descricao }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+  </la-surface>
+
+  <la-surface>
+    <section aria-labelledby="intensidade">
+      <h2 id="intensidade" class="titulo">Tabela de intensidade</h2>
+      @if (colunas().length > 0) {
+        <p class="nota">
+          Cargas calculadas a partir do seu E1RM, arredondadas para baixo em múltiplos de 2,5 kg.
+        </p>
+        <div class="tabela">
+          <table>
+            <caption class="visually-hidden">
+              Carga em kg por percentual do E1RM
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">%</th>
+                @for (c of colunas(); track c.nome) {
+                  <th scope="col">
+                    {{ c.nome }}<small>E1RM {{ c.e1rm }}</small>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of linhas(); track l.pct) {
+                <tr>
+                  <th scope="row">{{ l.pct }}%</th>
+                  @for (kg of l.cargas; track $index) {
+                    <td>{{ kg }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="nota">Seu E1RM ainda não foi informado pelo treinador.</p>
+      }
+    </section>
+  </la-surface>
+} @else {
+  <la-skeleton [quantidade]="3" rotulo="Carregando informações…" />
+}

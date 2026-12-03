@@ -1,0 +1,52 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.semana {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.titulo {
+  font-size: var(--font-xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+.periodo {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.objetivo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-surface);
+  border-left: var(--border-width-thick) solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-sm);
+}
+
+.objetivo strong {
+  color: var(--color-text-heading);
+}
+
+.ciclo {
+  color: var(--color-text-secondary);
+}
+
+.dias {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

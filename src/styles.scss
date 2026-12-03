@@ -1,0 +1,6 @@
+// Ordem importa: tokens → tema Material → overrides → base → tabelas.
+@use 'styles/tokens';
+@use 'styles/theme';
+@use 'styles/material-overrides';
+@use 'styles/base';
+@use 'styles/tables';

@@ -1,0 +1,105 @@
+:host {
+  display: block;
+  scroll-margin-top: var(--space-4);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.titulo {
+  font-size: var(--font-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.pergunta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend,
+.legenda {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-heading);
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.opcao {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.opcao.larga {
+  min-width: 5rem;
+}
+
+/* O rádio continua acessível (teclado e leitor de tela), só some visualmente. */
+.opcao input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opcao:has(input:checked) {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-text-on-brand);
+}
+
+.opcao:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.dica {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+textarea {
+  width: 100%;
+  min-height: 5.25rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  resize: vertical;
+}
+
+.enviar {
+  width: 100%;
+  min-height: var(--touch-target);
+}

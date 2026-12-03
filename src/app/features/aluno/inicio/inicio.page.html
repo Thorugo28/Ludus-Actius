@@ -1,0 +1,41 @@
+@if (error(); as erro) {
+  <la-error-retry [erro]="erro" (tentarDeNovo)="onTentarDeNovo()" />
+} @else if (!carregada()) {
+  <la-skeleton [quantidade]="4" rotulo="Carregando a semana…" />
+} @else {
+  @if (semana(); as s) {
+    <header class="semana">
+      <h2 class="titulo">
+        Semana {{ s.numero }}
+        @if (s.totalSemanas) {
+          de {{ s.totalSemanas }}
+        }
+      </h2>
+      @if (s.periodo) {
+        <span class="periodo">{{ s.periodo }}</span>
+      }
+    </header>
+
+    @if (s.objetivosCiclo) {
+      <aside class="objetivo" aria-label="Objetivo do ciclo">
+        <strong>Objetivo do ciclo</strong>
+        @if (s.cicloNome) {
+          <span class="ciclo">{{ s.cicloNome }}</span>
+        }
+        <p>{{ s.objetivosCiclo }}</p>
+      </aside>
+    }
+
+    <ul class="dias" aria-label="Dias de treino da semana">
+      @for (dia of s.dias; track dia.id) {
+        <li><la-dia-card [dia]="dia" [link]="linkDoDia(dia.id)" /></li>
+      }
+    </ul>
+  } @else {
+    <la-empty-state
+      titulo="Nenhuma semana publicada ainda"
+      mensagem="Quando o treinador publicar seu treino, ele aparece aqui."
+      icone="event_busy"
+    />
+  }
+}

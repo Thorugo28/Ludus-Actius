@@ -1,0 +1,180 @@
+/*
+ * tokens.css — ÚNICA fonte de tokens do portal Ludus Actius.
+ * Ver docs/front/03-design-system.md e docs/identidade-visual.md.
+ *
+ * Cores da marca medidas nas imagens (aproximadas). Quando chegar o manual oficial,
+ * só este arquivo e theme.scss mudam.
+ * Componentes consomem SÓ os papéis semânticos (--color-*), nunca a rampa direto.
+ * Decisão de dez/2026: só tema claro; o preto da marca aparece em blocos
+ * (cabeçalho, hero, rodapé) via --color-bg-inverse.
+ */
+:root {
+  color-scheme: light;
+
+  /* ---------- Rampa vermelha (âncoras: 50, 300, 500, 600) ---------- */
+  --la-red-50: #fbecec;
+  --la-red-100: #f6d0d1;
+  --la-red-200: #f0a5a8;
+  --la-red-300: #ef5a5f; /* texto/ícone sobre fundo escuro (5:1 no ink-950) */
+  --la-red-400: #d23a40;
+  --la-red-500: #b32129; /* âncora da marca (6,6:1 no branco) */
+  --la-red-600: #8f1a21; /* hover / pressionado */
+  --la-red-700: #74151b;
+  --la-red-800: #5a1015;
+  --la-red-900: #400b0f;
+  --la-red-950: #26070a;
+
+  /* ---------- Rampa de cinzas (âncoras: 200, 500, 700) ---------- */
+  --la-gray-50: #f9f9f9;
+  --la-gray-100: #f3f3f3;
+  --la-gray-200: #d9d9d9; /* bordas; texto em fundo escuro (11,8:1) */
+  --la-gray-300: #bdbdbd;
+  --la-gray-400: #8f8f8e;
+  --la-gray-500: #656665; /* texto secundário em fundo claro (5,8:1) */
+  --la-gray-600: #555655;
+  --la-gray-700: #464646; /* texto forte em fundo claro */
+  --la-gray-800: #3a3a3d;
+  --la-gray-900: #2a2a2c;
+  --la-gray-950: #1a1a1c;
+
+  /* ---------- Tinta (fundo escuro da marca) ---------- */
+  --la-ink-950: #1e1e20;
+  --la-ink-900: #2e2e30;
+  --la-white: #ffffff;
+
+  /* Faixas diagonais do banner. Só decorativo, nunca atrás de texto. */
+  --la-stripes: repeating-linear-gradient(
+    135deg,
+    var(--la-red-500) 0 0.75rem,
+    transparent 0.75rem 1.75rem
+  );
+
+  /* ---------- Status (sempre com ícone + texto) ---------- */
+  --status-success: #1e7a46;
+  --status-success-bg: #e6f4ec;
+  --status-warning: #8a5a00;
+  --status-warning-bg: #fff4d6;
+  --status-danger: #c2410c; /* alaranjado: não confundir com o vermelho da marca */
+  --status-danger-bg: #fdede4;
+  --status-info: #44566a;
+  --status-info-bg: #eef2f5;
+
+  /* ---------- Papéis semânticos (o que os componentes usam) ---------- */
+  --color-bg-page: var(--la-white);
+  --color-bg-surface: var(--la-white);
+  --color-bg-muted: var(--la-gray-100);
+  --color-bg-inverse: var(--la-ink-950);
+  --color-bg-inverse-raised: var(--la-ink-900);
+  --color-bg-selected: var(--la-red-50);
+  --color-text-heading: var(--la-ink-950);
+  --color-text-body: var(--la-gray-700);
+  --color-text-secondary: var(--la-gray-500);
+  --color-text-on-brand: var(--la-white);
+  --color-text-on-inverse: var(--la-white);
+  --color-text-on-inverse-muted: var(--la-gray-200);
+  --color-border-subtle: var(--la-gray-100);
+  --color-border-default: var(--la-gray-200);
+  --color-border-on-inverse: var(--la-gray-800);
+  --color-focus-ring: var(--la-red-500);
+  --color-focus-ring-on-inverse: var(--la-red-300);
+  --color-brand: var(--la-red-500);
+  --color-brand-hover: var(--la-red-600);
+  --color-brand-on-dark: var(--la-red-300);
+  --color-scrim: rgb(30 30 32 / 48%);
+
+  /* ---------- Tipografia ---------- */
+  --font-display: 'Cinzel', 'Times New Roman', Georgia, serif;
+  --font-text: 'EB Garamond', Georgia, serif;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --font-xs: 0.75rem; /* 12 */
+  --font-sm: 0.875rem; /* 14 */
+  --font-base: 1rem; /* 16 */
+  --font-lg: 1.125rem; /* 18 */
+  --font-xl: 1.375rem; /* 22 */
+  --font-2xl: 1.75rem; /* 28 */
+  --font-3xl: 2.5rem; /* 40 */
+  --lh-tight: 1.2;
+  --lh-snug: 1.3;
+  --lh-normal: 1.45;
+  --lh-relaxed: 1.6;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --letter-spacing-display: 0.04em;
+  --letter-spacing-wide: 0.3em;
+
+  /* ---------- Espaço (escala de 4 px) ---------- */
+  --space-0: 0;
+  --space-0-5: 0.125rem; /* 2 */
+  --space-1: 0.25rem; /* 4 */
+  --space-1-5: 0.375rem; /* 6 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
+  --space-10: 2.5rem; /* 40 */
+  --space-12: 3rem; /* 48 */
+  --space-14: 3.5rem; /* 56 */
+  --space-16: 4rem; /* 64 */
+  --space-20: 5rem; /* 80 */
+
+  /* ---------- Bordas, raio e sombra (marca angulosa: raios pequenos) ---------- */
+  --border-width-thin: 1px;
+  --border-width-thick: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+  --shadow-xs: 0 1px 2px rgb(30 30 32 / 6%);
+  --shadow-sm: 0 1px 3px rgb(30 30 32 / 10%), 0 1px 2px rgb(30 30 32 / 6%);
+  --shadow-md: 0 4px 8px rgb(30 30 32 / 10%), 0 2px 4px rgb(30 30 32 / 6%);
+  --shadow-lg: 0 10px 20px rgb(30 30 32 / 12%), 0 4px 8px rgb(30 30 32 / 6%);
+  --shadow-xl: 0 20px 40px rgb(30 30 32 / 16%), 0 8px 16px rgb(30 30 32 / 8%);
+
+  /* ---------- Tamanhos de layout ---------- */
+  --touch-target: 44px; /* app do aluno */
+  --touch-target-dense: 36px; /* painel desktop */
+  --icon-sm: 20px;
+  --icon-md: 24px;
+  --avatar-size: 34px;
+  --logo-helmet-sm: 28px;
+  --logo-helmet-md: 34px;
+  --header-height: 56px;
+  --bottom-nav-height: 64px;
+  --rail-width: 88px;
+  --sidenav-width: 256px;
+  --sidenav-width-collapsed: 64px;
+  --content-max-width: 71.25rem; /* 1140 */
+  --content-max-width-narrow: 40rem; /* coluna do app do aluno */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /*
+   * Pontos de quebra (referência; media queries não leem custom properties).
+   * Use em media query: 37.5em (600), 56.25em (900), 75em (1200).
+   */
+  --bp-sm: 37.5em;
+  --bp-md: 56.25em;
+  --bp-lg: 75em;
+
+  /* ---------- Camadas e movimento ---------- */
+  --z-header: 10;
+  --z-nav: 20;
+  --z-drawer: 30;
+  --z-toast: 50;
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}

@@ -1,0 +1,31 @@
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="cabecalho">
+  <div class="faixa">
+    <a class="logo" [routerLink]="rotas.home" aria-label="Ludus Actius, página inicial">
+      <la-logo fundo="escuro" />
+    </a>
+    <nav class="links" aria-label="Site">
+      <a [routerLink]="rotas.sobre" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+        Conheça-nos
+      </a>
+      <a [routerLink]="rotas.contato" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+        Faça parte
+      </a>
+    </nav>
+    <a mat-stroked-button class="entrar" [routerLink]="rotas.entrar">Entrar</a>
+  </div>
+</header>
+
+<main id="conteudo" class="conteudo" tabindex="-1">
+  <div class="pagina">
+    <router-outlet />
+  </div>
+
+  <footer class="rodape">
+    <div class="faixa rodape-faixa">
+      <span>© {{ ano }} Ludus Actius · MMXIV</span>
+      <span>Política de privacidade (em breve)</span>
+      <span class="versao">v{{ versao }}</span>
+    </div>
+  </footer>
+</main>

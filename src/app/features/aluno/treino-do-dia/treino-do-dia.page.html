@@ -1,0 +1,82 @@
+@if (dias().length > 0) {
+  <la-dias-nav [dias]="dias()" [atualId]="diaId()" />
+}
+
+@if (error(); as erro) {
+  @if (naoEncontrado()) {
+    <la-empty-state titulo="Dia não encontrado" [mensagem]="erro.userMessage" icone="event_busy">
+      <a acao mat-flat-button [routerLink]="rotaInicio">Ver a semana</a>
+    </la-empty-state>
+  } @else {
+    <la-error-retry [erro]="erro" (tentarDeNovo)="onTentarDeNovo()" />
+  }
+} @else if (diaAtual(); as d) {
+  <header class="topo">
+    <h2 class="titulo">Dia {{ d.numero }}</h2>
+    @if (aparencia(); as a) {
+      <la-status-chip [texto]="a.texto" [tom]="a.tom" [icone]="a.icone" />
+    }
+  </header>
+
+  @if (d.comentarioTreinador) {
+    <aside class="comentario" aria-label="Comentário do treinador">
+      <mat-icon aria-hidden="true">chat</mat-icon>
+      <p><strong>Treinador:</strong> {{ d.comentarioTreinador }}</p>
+    </aside>
+  }
+
+  @if (d.descanso) {
+    <la-empty-state
+      titulo="Dia de descanso"
+      mensagem="Nada para registrar hoje. Recupere bem para o próximo treino."
+      icone="bedtime"
+    />
+  } @else {
+    <ol class="exercicios" aria-label="Exercícios do dia">
+      @for (ex of d.exercicios; track ex.prescricao.id) {
+        <li>
+          <la-exercicio-card
+            [exercicio]="ex"
+            [sync]="sync()"
+            (serieAlterada)="onSerie($event)"
+            (serieAdicionada)="onAdicionarSerie($event)"
+            (serieRemovida)="onRemoverSerie($event)"
+            (exercicioAlterado)="onExercicio($event)"
+          />
+        </li>
+      }
+    </ol>
+
+    <la-feedback-sessao-form
+      id="feedback-do-dia"
+      [numeroDia]="d.numero"
+      [feedback]="d.feedback"
+      [enviando]="enviandoFeedback()"
+      (enviar)="onEnviarFeedback($event)"
+    />
+
+    <div class="barra">
+      <p class="sync" role="status">
+        @if (naoEnviados() > 0) {
+          <mat-icon class="pendente" aria-hidden="true">cloud_off</mat-icon>
+          {{
+            naoEnviados() === 1
+              ? '1 alteração não enviada'
+              : naoEnviados() + ' alterações não enviadas'
+          }}
+        } @else if (salvando()) {
+          <mat-icon aria-hidden="true">sync</mat-icon> Salvando…
+        } @else {
+          <mat-icon class="ok" aria-hidden="true">cloud_done</mat-icon> Tudo salvo
+        }
+      </p>
+      @if (naoEnviados() > 0) {
+        <button mat-stroked-button type="button" (click)="onReenviar()">Tentar de novo</button>
+      } @else {
+        <button mat-flat-button type="button" (click)="onIrParaFeedback()">Feedback do dia</button>
+      }
+    </div>
+  }
+} @else {
+  <la-skeleton [quantidade]="3" rotulo="Carregando o treino…" />
+}

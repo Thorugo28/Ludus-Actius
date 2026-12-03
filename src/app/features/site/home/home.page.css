@@ -1,0 +1,78 @@
+.faixa {
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+  position: relative;
+  z-index: 1;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-on-inverse);
+  padding-block: var(--space-14) var(--space-16);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--space-10));
+  bottom: calc(-1 * var(--space-10));
+  right: calc(-1 * var(--space-12));
+  width: var(--space-20);
+  background: var(--la-stripes);
+  transform: skewX(-14deg);
+  opacity: 0.9;
+}
+
+.titulo {
+  color: inherit;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-3xl);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--letter-spacing-display);
+  max-width: 15ch;
+  margin-bottom: var(--space-4);
+}
+
+.lead {
+  font-family: var(--font-text);
+  font-size: var(--font-xl);
+  line-height: var(--lh-normal);
+  color: var(--color-text-on-inverse-muted);
+  max-width: 34ch;
+  margin-bottom: var(--space-8);
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.secundario {
+  --mat-button-outlined-label-text-color: var(--color-text-on-inverse);
+  --mat-button-outlined-outline-color: var(--color-border-on-inverse);
+}
+
+.hero a:focus-visible {
+  outline-color: var(--color-focus-ring-on-inverse);
+}
+
+.secao {
+  padding-block: var(--space-14);
+}
+
+.aviso {
+  font-family: var(--font-text);
+  font-size: var(--font-lg);
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 56.25em) {
+  .hero::after {
+    width: calc(var(--space-20) * 3);
+  }
+}

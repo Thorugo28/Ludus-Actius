@@ -1,0 +1,98 @@
+<la-surface [padding]="'md'">
+  <form [attr.aria-labelledby]="'fb-titulo-' + numeroDia()" (submit)="onEnviar($event)">
+    <div class="cabecalho">
+      <h3 class="titulo" [id]="'fb-titulo-' + numeroDia()">Feedback do Dia {{ numeroDia() }}</h3>
+      @if (enviadoEm(); as em) {
+        <la-status-chip
+          tom="sucesso"
+          icone="check_circle"
+          [texto]="'Enviado em ' + (em | date: 'dd/MM HH:mm')"
+        />
+      }
+    </div>
+
+    <fieldset class="pergunta">
+      <legend>Satisfação geral com o treino</legend>
+      <div class="opcoes">
+        @for (n of escala; track n) {
+          <label class="opcao">
+            <input
+              type="radio"
+              [name]="'satisfacao-' + numeroDia()"
+              [checked]="rascunho().satisfacao === n"
+              (change)="definir('satisfacao', n)"
+            />
+            <span>{{ n }}</span>
+          </label>
+        }
+      </div>
+      <p class="dica">1 = nada satisfeito · 5 = muito satisfeito</p>
+    </fieldset>
+
+    <fieldset class="pergunta">
+      <legend>Grau de dificuldade</legend>
+      <div class="opcoes">
+        @for (n of escala; track n) {
+          <label class="opcao">
+            <input
+              type="radio"
+              [name]="'dificuldade-' + numeroDia()"
+              [checked]="rascunho().dificuldade === n"
+              (change)="definir('dificuldade', n)"
+            />
+            <span>{{ n }}</span>
+          </label>
+        }
+      </div>
+      <p class="dica">1 = muito fácil · 5 = muito difícil</p>
+    </fieldset>
+
+    <fieldset class="pergunta">
+      <legend>Sentiu incômodo ou mal-estar?</legend>
+      <div class="opcoes">
+        @for (o of simNao; track o.rotulo) {
+          <label class="opcao larga">
+            <input
+              type="radio"
+              [name]="'incomodo-' + numeroDia()"
+              [checked]="rascunho().incomodo === o.valor"
+              (change)="definir('incomodo', o.valor)"
+            />
+            <span>{{ o.rotulo }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="pergunta">
+      <legend>A dinâmica e o ritmo se encaixam na sua rotina?</legend>
+      <div class="opcoes">
+        @for (o of simNao; track o.rotulo) {
+          <label class="opcao larga">
+            <input
+              type="radio"
+              [name]="'ritmo-' + numeroDia()"
+              [checked]="rascunho().ritmoOk === o.valor"
+              (change)="definir('ritmoOk', o.valor)"
+            />
+            <span>{{ o.rotulo }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <label class="pergunta">
+      <span class="legenda">Comentário para o treinador</span>
+      <textarea
+        rows="3"
+        placeholder="Como foi o treino? Algo a ajustar?"
+        [value]="rascunho().texto"
+        (input)="onTexto($event)"
+      ></textarea>
+    </label>
+
+    <button mat-flat-button type="submit" class="enviar" [disabled]="vazio() || enviando()">
+      {{ enviando() ? 'Enviando…' : enviadoEm() ? 'Atualizar feedback' : 'Enviar feedback' }}
+    </button>
+  </form>
+</la-surface>

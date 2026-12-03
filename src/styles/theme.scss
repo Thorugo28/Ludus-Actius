@@ -1,0 +1,22 @@
+// Tema Material 3 a partir do vermelho da marca (docs/front/03-design-system.md §5).
+// Paletas geradas por `ng g @angular/material:theme-color` em _theme-colors.scss,
+// com o tom 40 da primária fixado em #B32129. Só tema claro (decisão de dez/2026).
+@use '@angular/material' as mat;
+@use './theme-colors' as colors;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: colors.$primary-palette,
+        tertiary: colors.$tertiary-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: var(--font-ui),
+        brand-family: var(--font-ui),
+      ),
+      density: 0,
+    )
+  );
+}

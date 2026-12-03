@@ -1,0 +1,18 @@
+<nav class="barra" [attr.aria-label]="rotulo()">
+  <ul class="lista">
+    @for (item of itens(); track item.rota) {
+      <li>
+        <a
+          class="item"
+          [routerLink]="item.rota"
+          routerLinkActive="ativo"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: item.exato ?? false }"
+        >
+          <mat-icon class="icone" aria-hidden="true">{{ item.icone }}</mat-icon>
+          <span class="texto">{{ item.rotulo }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</nav>
