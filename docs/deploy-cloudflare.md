@@ -8,7 +8,7 @@ O que está no repositório para isso:
 | --- | --- |
 | `wrangler.jsonc` | Nome do Worker (`ludus-actius`), pasta publicada (`dist/ludus-actius/browser`) e fallback de SPA (`not_found_handling: single-page-application`) |
 | `.node-version` | Node 24 no build da Cloudflare (o Angular 22 pede 22.22+ ou 24.15+) |
-| `src/environments/environment.prod.ts` | URL e chave **publishable** do Supabase de produção. **Ainda vazias** (ver passo 4) |
+| `src/environments/environment.prod.ts` | URL e chave **publishable** do Supabase de produção (o projeto do Victor; ver passo 4) |
 
 ---
 
@@ -45,18 +45,21 @@ HTTPS é automático. Confira em **SSL/TLS** que o modo está em *Full* ou *Full
 
 - `https://ludusactius.com.br` abre a home; `https://ludusactius.com.br/sobre` leva à seção Conheça-nos.
 - Recarregar numa rota interna (ex.: `/entrar`) não dá 404 (fallback de SPA).
-- Enquanto o passo 4 não for feito, o site público funciona normalmente e o botão **Entrar com Google** mostra erro. É esperado.
+- O login com Google só volta para o domínio depois dos ajustes do passo 4.
 
-## 4. Supabase de produção (PENDENTE: projeto do Miguel)
+## 4. Supabase de produção
 
-Mesmo roteiro de `docs/supabase/passo-a-passo.md`, agora no projeto do Miguel:
+Decisão de 05/12/2026: a produção usa o **mesmo projeto Supabase do Victor** (`cyjbrmjyikliknctmhes`), que já tem as migrations e o login Google. `environment.prod.ts` aponta para ele. Consequência: `npm start` local e o site no ar gravam no **mesmo banco**; para testar sem mexer em dados reais, use `npm run start:demo`.
 
-1. Criar o projeto (plano gratuito, região São Paulo) na conta do Miguel.
-2. `npx supabase link --project-ref <ref>` e `npx supabase db push --remote` (aplica todas as migrations; o projeto começa vazio).
-3. Google OAuth (passos 2 e 3 do passo a passo). No Google Cloud, em *Authorized JavaScript origins*, inclua `https://ludusactius.com.br`; a *redirect URI* continua sendo `https://<ref>.supabase.co/auth/v1/callback`. Para alunos de verdade, o app OAuth precisa sair de *Testing* (publicar o app na tela de consentimento).
-4. **Authentication > URL Configuration**: *Site URL* `https://ludusactius.com.br` e, em *Redirect URLs*, `https://ludusactius.com.br/auth/callback`.
-5. Cadastrar o Miguel como treinador (passo 5) e ligar o hook de convite (passo 8).
-6. Colar a **Project URL** e a chave **publishable** em `src/environments/environment.prod.ts`, fazer commit e push. A Cloudflare publica sozinha.
+Ajustes no painel para o domínio funcionar:
+
+1. Supabase > **Authentication > URL Configuration**: *Site URL* `https://ludusactius.com.br`. Em *Redirect URLs*, mantenha `http://localhost:4200/**` e acrescente `https://ludusactius.com.br/auth/callback` e `https://ludus-actius.victorhralmeida.workers.dev/auth/callback`.
+2. Google Cloud > cliente OAuth > *Authorized JavaScript origins*: acrescente `https://ludusactius.com.br`. A *redirect URI* não muda (`https://cyjbrmjyikliknctmhes.supabase.co/auth/v1/callback`).
+3. Google Cloud > tela de consentimento: em *Testing* só entram os e-mails da lista *Test users* (até 100). Para os alunos entrarem sem cadastro prévio no Google, publique o app (*Publish app*).
+4. Cadastrar o Miguel como treinador (SQL Editor, passo 5 do `docs/supabase/passo-a-passo.md`, com o e-mail Google dele) e conferir que o hook de convite (passo 8) está ligado.
+5. Antes de usar com alunos reais, apagar o aluno de teste e a semana de exemplo criados no passo 7.
+
+Se um dia a produção for para um projeto próprio do Miguel: criar o projeto, `npx supabase link --project-ref <ref>`, `npx supabase db push --remote`, refazer o Google OAuth e trocar URL e chave em `environment.prod.ts`.
 
 Nunca vão para o repositório: senha do banco, *secret key* / `service_role`, *Client secret* do Google.
 

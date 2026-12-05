@@ -208,7 +208,7 @@ O front começa com dados mockados atrás dos repositórios (`*.repository.ts`).
 
 **Objetivo:** portal no ar, com custo apenas do domínio.
 
-> **Status (05/12/2026): hospedagem preparada, sem commit.** Cloudflare Workers com static assets (`wrangler.jsonc`, fallback de SPA), domínio `ludusactius.com.br` com `www` redirecionando para o principal. Configuração exata do painel em `docs/deploy-cloudflare.md`. **Falta:** projeto Supabase de produção do Miguel (URL e chave publishable vão em `environment.prod.ts`; até lá o site público funciona e o login mostra erro), SSG e og-image.
+> **Status (05/12/2026): hospedagem preparada, sem commit.** Cloudflare Workers com static assets (`wrangler.jsonc`, fallback de SPA), domínio `ludusactius.com.br` com `www` redirecionando para o principal. Configuração exata do painel em `docs/deploy-cloudflare.md`. Produção usa o mesmo projeto Supabase do Victor (decisão de 05/12/2026). **Falta:** URLs do domínio no Supabase e no Google OAuth, publicar o app OAuth, cadastrar o Miguel como treinador, SSG e og-image.
 
 **Entregáveis**
 - Projeto Supabase de produção (plano gratuito), com Google OAuth configurado para o domínio final.
