@@ -66,7 +66,7 @@ export function montarMigalhas(raiz: ActivatedRouteSnapshot): Migalha[] {
       color: var(--color-text-secondary);
     }
     a:hover {
-      color: var(--color-brand);
+      color: var(--color-brand-text);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,128 @@
+<la-page-header titulo="Alunos" [subtitulo]="subtitulo()">
+  <button acao mat-flat-button type="button" (click)="novoAluno()">
+    <mat-icon aria-hidden="true">person_add</mat-icon>
+    Novo aluno
+  </button>
+</la-page-header>
+
+<div class="filtros" role="search">
+  <div class="filtro-busca">
+    <label class="rotulo" for="busca-alunos">Buscar</label>
+    <input
+      id="busca-alunos"
+      class="campo"
+      type="search"
+      placeholder="Nome, e-mail ou categoria"
+      autocomplete="off"
+      [value]="filtro.valores().busca"
+      (input)="onBusca($any($event.target).value)"
+    />
+  </div>
+  <div>
+    <label class="rotulo" for="status-alunos">Situação</label>
+    <select
+      id="status-alunos"
+      class="campo"
+      [value]="filtro.valores().status"
+      (change)="onStatus($any($event.target).value)"
+    >
+      @for (o of opcoesStatus; track o.valor) {
+        <option [value]="o.valor" [selected]="o.valor === filtro.valores().status">
+          {{ o.rotulo }}
+        </option>
+      }
+    </select>
+  </div>
+</div>
+
+@if (estado.error(); as erro) {
+  <la-error-retry [erro]="erro" (tentarDeNovo)="carregar()" />
+} @else if (!estado.temDados()) {
+  <la-skeleton [quantidade]="4" rotulo="Carregando alunos…" />
+} @else if (estado.data()?.length === 0) {
+  <la-empty-state
+    titulo="Nenhum aluno cadastrado"
+    mensagem="Cadastre o primeiro aluno com o e-mail Google dele."
+    icone="group_add"
+  >
+    <button acao mat-flat-button type="button" (click)="novoAluno()">Novo aluno</button>
+  </la-empty-state>
+} @else if (visiveis().length === 0) {
+  <la-empty-state
+    titulo="Nenhum aluno encontrado"
+    mensagem="Mude a busca ou a situação."
+    icone="search_off"
+  >
+    <button acao mat-stroked-button type="button" (click)="filtro.limpar()">Limpar filtros</button>
+  </la-empty-state>
+} @else {
+  <div class="table-wrap">
+    <table class="table table-cartoes" aria-label="Alunos">
+      <thead>
+        <tr>
+          <th scope="col">Aluno</th>
+          <th scope="col">Situação</th>
+          <th scope="col">Último treino</th>
+          <th scope="col">Semana atual</th>
+          <th scope="col">Alertas</th>
+          <th scope="col"><span class="visually-hidden">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of visiveis(); track a.id) {
+          <tr>
+            <td class="principal">
+              <a class="nome" [routerLink]="rotas.aluno(a.id)">{{ a.nome }}</a>
+              <span class="secundario">
+                {{ a.email }}
+                @if (a.categoria) {
+                  · {{ a.categoria }}
+                }
+              </span>
+            </td>
+            <td data-rotulo="Situação">
+              <la-situacao-chip [situacao]="situacaoDo(a)" />
+            </td>
+            <td data-rotulo="Último treino">
+              {{ a.ultimoTreino ? dataRelativa(a.ultimoTreino) : 'Nenhum ainda' }}
+            </td>
+            <td data-rotulo="Semana atual">
+              @if (a.ultimaSemana; as s) {
+                <a [routerLink]="rotas.semana(a.id, s.id)">Semana {{ s.numero }}</a>
+              } @else {
+                <span class="secundario">Sem semana publicada</span>
+              }
+            </td>
+            <td data-rotulo="Alertas">
+              <span class="chips">
+                @if (a.ultimoIncomodo) {
+                  <la-status-chip texto="Incômodo" tom="perigo" icone="healing" />
+                }
+                @if (a.semanasSemFeedback > 0) {
+                  <la-status-chip
+                    [texto]="
+                      a.semanasSemFeedback === 1
+                        ? '1 semana sem feedback'
+                        : a.semanasSemFeedback + ' semanas sem feedback'
+                    "
+                    tom="aviso"
+                    icone="chat_error"
+                  />
+                }
+                @if (!a.ultimoIncomodo && a.semanasSemFeedback === 0) {
+                  <span class="secundario">—</span>
+                }
+              </span>
+            </td>
+            <td class="td-actions sem-rotulo">
+              <a mat-button [routerLink]="rotas.importar(a.id)">
+                <mat-icon aria-hidden="true">upload_file</mat-icon>
+                Importar
+              </a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

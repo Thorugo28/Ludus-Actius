@@ -117,6 +117,8 @@ sequenceDiagram
 ```
 
 - O parser nunca grava nada; ele só produz a prévia. Quem grava é a RPC, numa transação.
+- A comparação com o que já existe (criado / alterado / conflito) é feita pela própria RPC com `p_simular = true`: ela faz tudo e desfaz no fim. Assim a prévia e a gravação usam a mesma regra. O front refaz a simulação a cada mudança de escolha (semanas, publicar, ciclo).
+- Conflito = linha com registro do aluno que mudou de exercício ou sumiu da planilha. Sem a confirmação na prévia, a RPC recusa (`hint = CONFLITO_IMPORTACAO`). Confirmado, a linha antiga vai para o fim do dia com os registros.
 - As regras "portal vence a planilha" e "registro do aluno nunca é apagado" são aplicadas na RPC, e reforçadas pela prévia na tela.
 - O arquivo bruto lido (JSON) vai junto para auditoria em `importacoes`.
 
@@ -124,24 +126,32 @@ sequenceDiagram
 
 ## 4. Exportação
 
-1. Treinador escolhe aluno e semanas em `/painel/exportar`.
-2. `ExportacaoState` busca os dados pelo repositório (prescrição + registro + feedback + referências).
-3. `exportador-v2` (lazy) monta o .xlsx no layout v2 e devolve um `Blob`.
-4. O navegador baixa o arquivo (`nome-do-aluno_semanas-1-3.xlsx`). Nada passa por servidor.
+1. Treinador escolhe aluno, ciclo e semanas em `/painel/exportar` (aceita `?aluno=&ciclo=&semanas=id,id`, usado pelos links da tela do aluno e da semana).
+2. `ExportacaoState` busca os dados pelo `AcompanhamentoRepository` (prescrição + registro + feedback + objetivos + recomendações) e `exportacao.mapper` monta a `PlanilhaExportacao`.
+3. `exportarPlanilhaV2` (TS puro) gera o `LivroExportacao` no layout v2: uma aba "Planilha N" por semana, "Informaçoes Relevantes" e "Planos de Competição". Séries da 6ª em diante vão para os Comentários do dia, depois do marcador `Séries extras (registradas no portal):`, que o importador remove ao reimportar. Dia 8+ gera aviso.
+4. `escrever-xlsx` (ExcelJS sob demanda) escreve o arquivo e o navegador baixa (`nome-do-aluno_semanas-1-3.xlsx`). Nada passa por servidor. O round-trip exportar → importar está coberto em `exportador-v2.spec.ts`.
+5. **Cara da planilha original:** `escrever-xlsx` usa a planilha modelo em branco do Miguel (`public/modelos/planilha-v2-modelo.xlsx`, baixada sob demanda por `carregarModeloV2()`) como molde: cada linha da aba semanal copia estilo e altura de uma linha do bloco "Segunda" do modelo (`MOLDE` em `exportador-v2.ts`), e a logo é encaixada na área mesclada onde está. "Informaçoes Relevantes" e "Planos de Competição" são as abas do modelo inteiras (fórmulas, mesclas, validações e a tabela de intensidade), só com os dados do treinador/aluno escritos por cima. Sem o modelo (falha no download), o exportador cai no layout desenhado em código.
+   - O modelo é sanitizado: sem nome nem CREF de treinador. O campo Treinador vem da conta logada; CREF fica em branco.
+   - Mudou o modelo do Miguel? Substituir o arquivo, conferir `MOLDE` (linhas 15 a 23) e rodar `exportador-v2.spec.ts`.
 
 ---
 
 ## 5. Gestão de alunos (treinador)
 
-- `/painel/alunos?busca=&status=ativos`: filtro sincronizado com a URL (`injectQueryParamsSync`).
-- Lista mostra último treino registrado, semanas sem feedback e alerta de incômodo = Sim.
-- "Novo aluno" abre diálogo `md`: nome + e-mail Google. Insert em `alunos`; o vínculo acontece no primeiro login do aluno.
-- Desativar pede confirmação (`confirmar({ tipo: 'padrao' })`); aluno desativado continua vendo o histórico e deixa de receber semanas.
+- `/painel/alunos?busca=&status=ativos`: filtro sincronizado com a URL (`injectQueryParamsSync`). Status: `ativos` (inclui convite pendente), `pendentes`, `desativados`, `todos`; ativos com alerta vêm primeiro.
+- A lista lê a view `alunos_painel` (security_invoker, respeita o RLS): último treino registrado no portal (importação não conta), semanas sem feedback (publicadas há 7+ dias, sem feedback, depois da última que teve), incômodo = Sim nos últimos 14 dias e a última semana publicada.
+- "Novo aluno" abre diálogo `md` (`AlunoFormDialogComponent`, também usado em "Editar dados"): nome + e-mail Google + categoria, peso e observações. Insert em `alunos`; e-mail repetido vira `CONFLITO`/`EMAIL_REPETIDO`. O vínculo acontece no primeiro login do aluno; a tela do aluno copia a mensagem de convite.
+- Desativar/reativar pede confirmação (`confirmar({ tipo: 'padrao' })`); aluno desativado continua vendo o histórico e não recebe semanas (o banco recusa publicar com `ALUNO_INATIVO`).
+- `/painel/alunos/:id`: situação, dados, E1RM atual, alertas, ciclos e semanas (com Exportar ciclo) e últimos feedbacks.
+- `/painel/alunos/:id/semanas/:semanaId`: prescrição e registro lado a lado por dia, feedback do aluno, comentário do treinador (salvo por dia), ajuste da prescrição por exercício (diálogo), adicionar exercício no fim do dia e remover exercício sem registro (só em dia ainda não concluído, ou seja, sem feedback; reordenar fica para depois) e publicar / voltar para rascunho.
 
 ---
 
 ## 6. Evolução
 
-- `EvolucaoRepository` busca `marcas_1rm` e séries dos levantamentos base no período.
-- O cálculo de E1RM estimado fica numa função pura em `shared/utils/e1rm.ts`, com a fórmula que o Miguel escolher (dúvida 11 da especificação).
-- Gráfico carregado com `@defer (on viewport)`; resumo textual acima do gráfico.
+- `EvolucaoRepository` (`shared/evolucao/`) busca as semanas com séries registradas e as `marcas_1rm` do aluno; o aluno passa `null` (o RLS limita), o painel passa o `alunoId`. Histórico e Evolução filtram o período no front (`?periodo=4s|3m|6m|1a|tudo`).
+- Histórico (`?exercicio=&periodo=`): lista de exercícios com registro; escolhido um, cada vez que foi feito (prescrito × séries, melhor série, E1RM estimado como referência). Grupo = item do catálogo (`cat:<id>`) ou o nome normalizado (`nome:<nome>`).
+- Evolução (`?levantamento=&periodo=`): E1RM atual, resumo em texto, gráfico (Chart.js com `@defer (on viewport)`) e marcas do treinador. Prioridade: marca `manual` (treinador "de cabeça") > cabeçalho da planilha; sem nenhuma, mostra o último estimado com o selo "estimado".
+- Estimado das séries: só do item do catálogo marcado como levantamento base, com o RPE prescrito (meio da faixa) e a tabela de `shared/utils/e1rm.ts` (RTS, provisória; dúvida 11). Trocar a fórmula = mexer só nesse arquivo.
+- Painel `/painel/alunos/:id/evolucao`: abas Evolução/Histórico (`?aba=`), formulário "Informar E1RM" (kg, data até hoje, observação) e apagar marca manual com confirmação.
+- Catálogo `/painel/exercicios` (`?busca=`): junta nomes (RPC `juntar_exercicios`), separa um apelido e escolhe o exercício que representa agachamento/supino/terra (um por levantamento). O banco religa as prescrições por trigger.

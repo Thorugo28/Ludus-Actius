@@ -26,6 +26,8 @@ export interface ExercicioPrescrito {
   readonly equipamento: string | null;
   /** Opcional; treinador ou aluno podem preencher. */
   readonly intervaloTexto: string | null;
+  /** Link de vídeo de referência (coluna Vídeo da planilha). Só o painel carrega. */
+  readonly videoUrl?: string | null;
 }
 
 /** Série registrada pelo aluno. O aluno não registra RPE. */

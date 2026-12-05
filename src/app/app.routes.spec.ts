@@ -15,7 +15,8 @@ describe('rotas da aplicação', () => {
 
   it.each([
     ['/', null, '/'],
-    ['/sobre', null, '/sobre'],
+    ['/sobre', null, '/#sobre'],
+    ['/contato', null, '/#contato'],
     ['/app', null, '/entrar?volta=%2Fapp'],
     ['/app/treino/d1', 'aluno', '/app/treino/d1'],
     ['/app/informacoes', 'treinador', '/painel/alunos'],

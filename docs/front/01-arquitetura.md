@@ -37,9 +37,10 @@ main.ts
             ├─ { provide: ErrorHandler, useClass: GlobalErrorHandler }
             ├─ LOCALE_ID / MAT_DATE_LOCALE → 'pt-BR' + registerLocaleData(pt)
             ├─ provideNativeDateAdapter()
-            ├─ MAT_FORM_FIELD_DEFAULT_OPTIONS → { appearance: 'outline', subscriptSizing: 'dynamic' }
-            ├─ MatPaginatorIntl → PaginatorIntlPtBr
-            └─ provideCharts(withDefaultRegisterables())   // só na rota de evolução, via providers da rota
+            │  (MAT_FORM_FIELD_DEFAULT_OPTIONS e MatPaginatorIntl NÃO ficam aqui: puxariam o chunk de
+            │   form-field e @angular/forms para o bundle inicial. Use CAMPOS_PADRAO e PAGINADOR_PT_BR
+            │   nos providers do componente/rota que usa mat-form-field ou mat-paginator.)
+            └─ provideCharts(withDefaultRegisterables())   // nos providers do la-evolucao-chart (fica no pedaço do @defer)
 ```
 
 > `provideAnimationsAsync()` saiu: no Angular 22 o Material anima com CSS nativo e não precisa de `@angular/animations`. Ícones usam a fonte Material Symbols (`MatIconRegistry.setDefaultFontSetClass`).
@@ -76,8 +77,8 @@ src/
 │   ├── base.css                    // reset, tipografia base, foco visível
 │   └── tables.css                  // classes padrão de tabela (.table-wrap, .table…)
 ├── environments/
-├── assets/
-│   └── brand/                      // logo SVG (claro, escuro, símbolo), favicon, og-image
+├── (public/ na raiz do projeto)
+│   └── marca/                      // símbolo vetorial (fundo escuro e claro); favicon e apple-touch-icon ficam em public/
 ├── testing/                        // fakes e fábricas de dados para testes
 │   ├── supabase-fake.ts            // SupabaseClient falso (query builder encadeável)
 │   └── factories/                  // makeAluno(), makeSemana(), makeExercicioPrescrito()…
@@ -283,16 +284,16 @@ Listas e históricos com filtro (lista de alunos, histórico por exercício, evo
 
 ```
 ''                         SiteLayout (público, sem login)
- ├─ ''                     Home
- ├─ 'sobre'                Conheça-nos
- └─ 'contato'              Faça parte
+ ├─ ''                     Home de página única: #sobre (Conheça-nos), #contato (Faça parte)
+ ├─ 'sobre'                → '/#sobre' (endereço antigo)
+ └─ 'contato'              → '/#contato' (endereço antigo)
 'entrar'                   Login (anonGuard)
 'auth/callback'            Retorno do OAuth
 'acesso-negado'
 'app'                      AppLayout (authGuard + papelGuard('aluno'))
  ├─ ''                     Início (semana atual, Dia 1…N)
  ├─ 'treino/:diaId'        Treino do dia
- ├─ 'historico'            Histórico (?exercicio=&de=&ate=)
+ ├─ 'historico'            Histórico (?exercicio=&periodo=)
  ├─ 'evolucao'             Evolução (?levantamento=&periodo=)
  └─ 'informacoes'          Informações (recomendações, RPE, %, competição)
 'painel'                   PainelLayout (authGuard + papelGuard('treinador'))
@@ -300,7 +301,9 @@ Listas e históricos com filtro (lista de alunos, histórico por exercício, evo
  ├─ 'alunos'               Lista (?busca=&status=)
  ├─ 'alunos/:alunoId'      Aluno
  ├─ 'alunos/:alunoId/semanas/:semanaId'   Semana do aluno
+ ├─ 'alunos/:alunoId/evolucao'            Evolução e histórico do aluno (?aba=&levantamento=&periodo=&exercicio=)
  ├─ 'alunos/:alunoId/importar'            Importar planilha
+ ├─ 'exercicios'           Catálogo de exercícios (?busca=)
  └─ 'exportar'             Exportar
 '**'                       NotFound
 ```

@@ -18,11 +18,25 @@ const titulo = { provide: TitleStrategy, useExisting: PageTitleStrategy };
 
 describe('SiteLayoutComponent', () => {
   it('tem cabeçalho com Entrar, conteúdo e rodapé com versão', async () => {
-    await render(SiteLayoutComponent, { providers: [provideRouter([])] });
+    await render(SiteLayoutComponent, {
+      providers: [provideRouter([]), provideAuthFake().provider],
+    });
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar');
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(screen.getByText(/^v\d+\.\d+\.\d+$/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /página inicial/ })).toHaveAttribute('href', '/');
+  });
+
+  it.each([
+    ['aluno', 'Minha área', '/app'],
+    ['treinador', 'Painel', '/painel/alunos'],
+  ] as const)('logado como %s, "Entrar" vira "%s"', async (papel, rotulo, href) => {
+    await render(SiteLayoutComponent, {
+      providers: [provideRouter([]), provideAuthFake(papel).provider],
+    });
+    expect(screen.queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: rotulo })).toHaveAttribute('href', href);
   });
 });
 
@@ -47,6 +61,10 @@ describe('AppLayoutComponent', () => {
     await navigate('/app/historico');
     fixture.detectChanges();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Histórico');
+    expect(screen.getByRole('link', { name: /página inicial do site/ })).toHaveAttribute(
+      'href',
+      '/',
+    );
     const nav = screen.getByRole('navigation', { name: 'Navegação do aluno' });
     expect(within(nav).getAllByRole('link')).toHaveLength(4);
   });
@@ -111,6 +129,10 @@ describe('PainelLayoutComponent', () => {
   it('mostra o nome e sai', async () => {
     const { fake } = await renderizar(false);
     expect(screen.getByText('Treinador Demo')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /página inicial do site/ })).toHaveAttribute(
+      'href',
+      '/',
+    );
     await userEvent.click(screen.getByRole('button', { name: /Sair/ }));
     expect(fake.sair).toHaveBeenCalled();
   });

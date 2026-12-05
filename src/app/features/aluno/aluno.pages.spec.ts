@@ -4,6 +4,7 @@ import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { InformacoesState } from './data/informacoes.state';
 import { AlunoMockDb } from './data/mock/aluno-mock.db';
+import { provideDadosDemo, TreinoMockRepository } from './data/mock/repositorios-mock';
 import { SemanaState } from './data/semana.state';
 import { TreinoDoDiaState } from './data/treino-do-dia.state';
 import { TreinoRepository } from './data/treino.repository';
@@ -11,11 +12,12 @@ import { InformacoesPage } from './informacoes/informacoes.page';
 import { InicioPage } from './inicio/inicio.page';
 import { TreinoDoDiaPage } from './treino-do-dia/treino-do-dia.page';
 
-/** Páginas com os estados e repositórios reais sobre o mock (latência zero). */
+/** Páginas com os estados reais sobre os repositórios do modo demonstração (latência zero). */
 describe('páginas do aluno', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: provideDadosDemo() });
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -115,10 +117,10 @@ describe('páginas do aluno', () => {
     });
 
     it('outro erro mostra "Tentar de novo"', async () => {
-      vi.spyOn(TreinoRepository.prototype, 'buscarDia').mockRejectedValue({ status: 500 });
+      vi.spyOn(TreinoMockRepository.prototype, 'buscarDia').mockRejectedValue({ status: 500 });
       await abrir('dia-1');
       expect(await screen.findByText('Erro no servidor')).toBeInTheDocument();
-      vi.mocked(TreinoRepository.prototype.buscarDia).mockRestore();
+      vi.mocked(TreinoMockRepository.prototype.buscarDia).mockRestore();
       await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
       expect(await screen.findByRole('heading', { name: 'Dia 1' })).toBeInTheDocument();
     });

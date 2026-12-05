@@ -4,6 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:demo": "ng serve --configuration demo",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
@@ -12,7 +13,9 @@
     "e2e": "playwright test",
     "lint": "ng lint && stylelint \"src/**/*.css\" && prettier --check \"src/**/*.{ts,html,css,scss}\" \"e2e/**/*.ts\"",
     "format": "prettier --write \"src/**/*.{ts,html,css,scss}\" \"e2e/**/*.ts\"",
-    "db:types": "supabase gen types typescript --local > src/app/core/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --linked --schema public > src/app/core/supabase/database.types.ts && prettier --write src/app/core/supabase/database.types.ts",
+    "db:types:local": "supabase gen types typescript --local --schema public > src/app/core/supabase/database.types.ts && prettier --write src/app/core/supabase/database.types.ts",
+    "db:test": "supabase test db"
   },
   "private": true,
   "packageManager": "npm@12.0.2",
@@ -25,6 +28,10 @@
     "@angular/material": "^22.3.2",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "chart.js": "^4.6.2",
+    "exceljs": "^4.4.0",
+    "ng2-charts": "^11.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -47,6 +54,7 @@
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "stylelint": "^18.2.0",
+    "supabase": "^3.5.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"

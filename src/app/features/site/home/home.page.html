@@ -1,4 +1,11 @@
 <section class="hero" aria-labelledby="hero-titulo">
+  <img
+    class="marca-dagua"
+    src="marca/ludus-simbolo-fundo-escuro.svg"
+    alt=""
+    width="290"
+    height="528"
+  />
   <div class="faixa">
     <h1 id="hero-titulo" class="titulo">Consultoria online de treinamento desportivo</h1>
     <p class="lead">
@@ -6,16 +13,50 @@
       levantamentos básicos, onde você estiver.
     </p>
     <div class="cta">
-      <a mat-flat-button [routerLink]="rotas.contato">Quero fazer parte</a>
-      <a mat-stroked-button class="secundario" [routerLink]="rotas.entrar">Já sou aluno</a>
+      <a mat-flat-button routerLink="/" [fragment]="secoes.contato">Quero fazer parte</a>
+      <a mat-stroked-button [routerLink]="rotas.entrar">Já sou aluno</a>
     </div>
   </div>
 </section>
 
-<section class="secao">
+<section class="secao faixa-cinza" aria-labelledby="como-funciona-titulo">
   <div class="faixa">
-    <p class="aviso">
-      Site em construção. Textos e fotos definitivos chegam na etapa 7 do roadmap.
+    <h2 id="como-funciona-titulo" class="titulo-secao">Como funciona</h2>
+    <p class="texto-secao">
+      Você recebe o treino da semana no portal, registra o que fez e o treinador ajusta a próxima
+      semana com base nisso.
     </p>
+    <ol class="passos">
+      @for (passo of passos; track passo.titulo) {
+        <li class="passo">
+          <h3 class="passo-titulo">{{ passo.titulo }}</h3>
+          <p class="passo-texto">{{ passo.texto }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section [id]="secoes.sobre" class="secao" aria-labelledby="sobre-titulo">
+  <div class="faixa">
+    <h2 id="sobre-titulo" class="titulo-secao">Conheça-nos</h2>
+    <p class="texto-secao">
+      Texto provisório. A versão final vem da apresentação oficial do Ludus.
+    </p>
+    <div class="equipe">
+      <article class="cartao-equipe">
+        <h3 class="passo-titulo">Equipe Ludus</h3>
+        <p class="desde">Desde 2014</p>
+        <p class="passo-texto">
+          Consultoria de treinamento de força fundada em 2014. Texto institucional a definir.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section [id]="secoes.contato" class="secao faixa-cinza" aria-labelledby="contato-titulo">
+  <div class="faixa">
+    <la-contato-secao [canais]="canais" />
   </div>
 </section>

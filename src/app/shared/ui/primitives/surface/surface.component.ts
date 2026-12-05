@@ -11,7 +11,7 @@ export type SurfacePadding = 'none' | 'sm' | 'md' | 'lg';
     :host {
       display: block;
       background: var(--color-bg-surface);
-      border: var(--border-width-thin) solid var(--color-border-default);
+      border: var(--border-width-thin) solid var(--color-border-subtle);
       border-radius: var(--radius-lg);
       box-shadow: var(--sombra, none);
       padding: var(--preenchimento, var(--space-4));

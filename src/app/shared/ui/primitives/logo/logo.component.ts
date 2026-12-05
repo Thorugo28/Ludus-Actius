@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 /**
- * Capacete + logotipo "LUDUS ACTIUS / MMXIV".
- * Desenho provisório baseado nas imagens da marca, até chegar o vetor oficial.
+ * Capacete vetorial + logotipo "LUDUS ACTIUS / MMXIV".
+ * Símbolo em public/marca/ (vetor aprovado pelo Miguel em dez/2026; origem:
+ * Imagens/logo-vetor/ fora do repositório). O portal é escuro, então o padrão é a variante
+ * para fundo escuro; a clara fica para impressão/exportação.
  */
 @Component({
   selector: 'la-logo',
@@ -16,7 +18,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class LogoComponent {
   /** Cor do fundo onde o logo está. */
-  readonly fundo = input<'claro' | 'escuro'>('claro');
+  readonly fundo = input<'claro' | 'escuro'>('escuro');
   readonly tamanho = input<'sm' | 'md'>('md');
   readonly mostrarNome = input(true);
+
+  protected readonly simbolo = computed(() =>
+    this.fundo() === 'escuro' ? 'marca/ludus-simbolo-fundo-escuro.svg' : 'marca/ludus-simbolo.svg',
+  );
 }

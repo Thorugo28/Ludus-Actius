@@ -2,45 +2,40 @@
  * tokens.css — ÚNICA fonte de tokens do portal Ludus Actius.
  * Ver docs/front/03-design-system.md e docs/identidade-visual.md.
  *
- * Cores da marca medidas nas imagens (aproximadas). Quando chegar o manual oficial,
- * só este arquivo e theme.scss mudam.
+ * Tema ESCURO em todo o portal (pedido do Miguel em 03/12/2026, aplicado primeiro na POC):
+ * fundos preto/cinza, texto branco, vermelho da marca. Paleta só vermelho, cinza, preto e branco
+ * (vermelho verdadeiro/escuro, nunca vinho). Os status (sucesso/aviso/perigo) são a única exceção.
  * Componentes consomem SÓ os papéis semânticos (--color-*), nunca a rampa direto.
- * Decisão de dez/2026: só tema claro; o preto da marca aparece em blocos
- * (cabeçalho, hero, rodapé) via --color-bg-inverse.
+ * Contrastes medidos (WCAG AA) estão anotados ao lado de cada par.
  */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* ---------- Rampa vermelha (âncoras: 50, 300, 500, 600) ---------- */
-  --la-red-50: #fbecec;
-  --la-red-100: #f6d0d1;
-  --la-red-200: #f0a5a8;
-  --la-red-300: #ef5a5f; /* texto/ícone sobre fundo escuro (5:1 no ink-950) */
-  --la-red-400: #d23a40;
-  --la-red-500: #b32129; /* âncora da marca (6,6:1 no branco) */
-  --la-red-600: #8f1a21; /* hover / pressionado */
-  --la-red-700: #74151b;
-  --la-red-800: #5a1015;
-  --la-red-900: #400b0f;
-  --la-red-950: #26070a;
+  /* ---------- Rampa vermelha (âncoras: 300, 500, 600) ---------- */
+  --la-red-100: #fbd5d6;
+  --la-red-200: #f7a9ab;
+  --la-red-300: #f36b6f; /* texto, ícone e linha vermelhos sobre fundo escuro (5,1:1 no surface; evitar no surface-raised) */
+  --la-red-400: #e04449;
+  --la-red-500: #c62828; /* âncora da marca: preenchimentos (texto branco 5,6:1) */
+  --la-red-600: #a32326; /* hover / pressionado */
+  --la-red-700: #841c1f;
+  --la-red-800: #641518;
+  --la-red-900: #440e10;
 
-  /* ---------- Rampa de cinzas (âncoras: 200, 500, 700) ---------- */
-  --la-gray-50: #f9f9f9;
-  --la-gray-100: #f3f3f3;
-  --la-gray-200: #d9d9d9; /* bordas; texto em fundo escuro (11,8:1) */
-  --la-gray-300: #bdbdbd;
-  --la-gray-400: #8f8f8e;
-  --la-gray-500: #656665; /* texto secundário em fundo claro (5,8:1) */
-  --la-gray-600: #555655;
-  --la-gray-700: #464646; /* texto forte em fundo claro */
-  --la-gray-800: #3a3a3d;
-  --la-gray-900: #2a2a2c;
-  --la-gray-950: #1a1a1c;
-
-  /* ---------- Tinta (fundo escuro da marca) ---------- */
-  --la-ink-950: #1e1e20;
-  --la-ink-900: #2e2e30;
-  --la-white: #ffffff;
+  /* ---------- Rampa de cinzas, do branco ao preto ---------- */
+  --la-gray-0: #ffffff;
+  --la-gray-50: #f2f2f2; /* texto principal */
+  --la-gray-200: #cfcfd3; /* texto de apoio */
+  --la-gray-400: #a3a3a9; /* texto secundário (5,9:1 no surface) */
+  --la-gray-650: #55555b; /* borda forte (botão contornado) */
+  --la-gray-750: #3a3a40; /* borda */
+  --la-gray-800: #303035; /* superfície elevada */
+  --la-gray-825: #2e2e33; /* borda suave */
+  --la-gray-850: #27272b; /* cartões */
+  --la-gray-900: #202023; /* faixa cinza */
+  --la-gray-925: #1b1b1e; /* campos */
+  --la-gray-950: #161618; /* fundo da página (preto da marca) */
+  --la-gray-1000: #0e0e10; /* barras e menu lateral */
 
   /* Faixas diagonais do banner. Só decorativo, nunca atrás de texto. */
   --la-stripes: repeating-linear-gradient(
@@ -49,38 +44,41 @@
     transparent 0.75rem 1.75rem
   );
 
-  /* ---------- Status (sempre com ícone + texto) ---------- */
-  --status-success: #1e7a46;
-  --status-success-bg: #e6f4ec;
-  --status-warning: #8a5a00;
-  --status-warning-bg: #fff4d6;
-  --status-danger: #c2410c; /* alaranjado: não confundir com o vermelho da marca */
-  --status-danger-bg: #fdede4;
-  --status-info: #44566a;
-  --status-info-bg: #eef2f5;
+  /* ---------- Status (sempre com ícone + texto; tons claros para fundo escuro) ---------- */
+  --status-success: #5cc98e; /* 7,2:1 no surface */
+  --status-success-bg: rgb(92 201 142 / 14%);
+  --status-success-fill: #2f855a; /* preenchimento com texto branco (4,5:1) */
+  --status-warning: #e9b949;
+  --status-warning-bg: rgb(233 185 73 / 14%);
+  --status-danger: #f28a5e; /* alaranjado: não confundir com o vermelho da marca */
+  --status-danger-bg: rgb(242 138 94 / 15%);
+  --status-info: var(--la-gray-200);
+  --status-info-bg: rgb(255 255 255 / 8%);
 
   /* ---------- Papéis semânticos (o que os componentes usam) ---------- */
-  --color-bg-page: var(--la-white);
-  --color-bg-surface: var(--la-white);
-  --color-bg-muted: var(--la-gray-100);
-  --color-bg-inverse: var(--la-ink-950);
-  --color-bg-inverse-raised: var(--la-ink-900);
-  --color-bg-selected: var(--la-red-50);
-  --color-text-heading: var(--la-ink-950);
-  --color-text-body: var(--la-gray-700);
-  --color-text-secondary: var(--la-gray-500);
-  --color-text-on-brand: var(--la-white);
-  --color-text-on-inverse: var(--la-white);
-  --color-text-on-inverse-muted: var(--la-gray-200);
-  --color-border-subtle: var(--la-gray-100);
-  --color-border-default: var(--la-gray-200);
-  --color-border-on-inverse: var(--la-gray-800);
-  --color-focus-ring: var(--la-red-500);
-  --color-focus-ring-on-inverse: var(--la-red-300);
-  --color-brand: var(--la-red-500);
+  --color-bg-page: var(--la-gray-950);
+  --color-bg-band: var(--la-gray-900); /* faixa alternada do site, cartão do login, hover */
+  --color-bg-deep: var(--la-gray-1000); /* cabeçalhos do app, barra inferior, menu lateral */
+  --color-bg-surface: var(--la-gray-850);
+  --color-bg-surface-raised: var(--la-gray-800); /* menus, diálogos, toast */
+  --color-bg-field: var(--la-gray-925); /* inputs, textarea, opções */
+  --color-bg-muted: rgb(255 255 255 / 8%); /* chips neutros, campo desabilitado */
+  --color-bg-selected: rgb(198 40 40 / 22%);
+  --color-bg-emphasis: var(--la-gray-50); /* selo claro (RPE) */
+  --color-text-heading: var(--la-gray-50); /* 16,1:1 no fundo, 13,3:1 no surface */
+  --color-text-body: var(--la-gray-50);
+  --color-text-subtle: var(--la-gray-200); /* 9,6:1 no surface */
+  --color-text-secondary: var(--la-gray-400); /* 5,9:1 no surface */
+  --color-text-on-brand: var(--la-gray-0);
+  --color-text-on-emphasis: var(--la-gray-950);
+  --color-border-subtle: var(--la-gray-825);
+  --color-border-default: var(--la-gray-750);
+  --color-border-strong: var(--la-gray-650);
+  --color-focus-ring: var(--la-red-300);
+  --color-brand: var(--la-red-500); /* preenchimentos, filetes e bordas */
   --color-brand-hover: var(--la-red-600);
-  --color-brand-on-dark: var(--la-red-300);
-  --color-scrim: rgb(30 30 32 / 48%);
+  --color-brand-text: var(--la-red-300); /* texto, link e ícone em vermelho */
+  --color-scrim: rgb(0 0 0 / 60%);
 
   /* ---------- Tipografia ---------- */
   --font-display: 'Cinzel', 'Times New Roman', Georgia, serif;
@@ -130,11 +128,11 @@
   --radius-lg: 8px;
   --radius-xl: 12px;
   --radius-full: 9999px;
-  --shadow-xs: 0 1px 2px rgb(30 30 32 / 6%);
-  --shadow-sm: 0 1px 3px rgb(30 30 32 / 10%), 0 1px 2px rgb(30 30 32 / 6%);
-  --shadow-md: 0 4px 8px rgb(30 30 32 / 10%), 0 2px 4px rgb(30 30 32 / 6%);
-  --shadow-lg: 0 10px 20px rgb(30 30 32 / 12%), 0 4px 8px rgb(30 30 32 / 6%);
-  --shadow-xl: 0 20px 40px rgb(30 30 32 / 16%), 0 8px 16px rgb(30 30 32 / 8%);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 40%), 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-md: 0 4px 8px rgb(0 0 0 / 40%), 0 2px 4px rgb(0 0 0 / 30%);
+  --shadow-lg: 0 10px 20px rgb(0 0 0 / 45%), 0 4px 8px rgb(0 0 0 / 30%);
+  --shadow-xl: 0 20px 40px rgb(0 0 0 / 50%), 0 8px 16px rgb(0 0 0 / 35%);
 
   /* ---------- Tamanhos de layout ---------- */
   --touch-target: 44px; /* app do aluno */
@@ -142,8 +140,9 @@
   --icon-sm: 20px;
   --icon-md: 24px;
   --avatar-size: 34px;
-  --logo-helmet-sm: 28px;
-  --logo-helmet-md: 34px;
+  --logo-helmet-sm: 36px; /* altura do capacete vetorial */
+  --logo-helmet-md: 44px;
+  --logo-helmet-lg: 72px;
   --header-height: 56px;
   --bottom-nav-height: 64px;
   --rail-width: 88px;

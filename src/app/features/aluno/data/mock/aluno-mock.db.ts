@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { DiaDeTreino, InformacoesAluno, SemanaAtual } from '@shared/types/treino';
 import { DIAS_SEED, INFORMACOES_SEED, SEMANA_SEED } from './semana.seed';
 
-/** Chave do localStorage onde o mock guarda o que o aluno registrou (só etapa 2). */
+/** Chave do localStorage onde o modo demonstração guarda o que o aluno registrou. */
 export const CHAVE_MOCK_DB = 'la.aluno.mock-db';
 
 /** Atraso simulado de rede, para os estados de carregando aparecerem. */
@@ -23,10 +23,10 @@ function semente(): Banco {
 }
 
 /**
- * "Banco" em memória da etapa 2, persistido no navegador para o registro
+ * "Banco" em memória do modo demonstração, persistido no navegador para o registro
  * sobreviver a recarregar a página. Simula latência e falta de conexão
  * (`navigator.onLine === false` → erro de fetch, que o ErrorAdapter vira SEM_CONEXAO).
- * Só os repositórios usam esta classe; na etapa 3 ela é apagada.
+ * Só os repositórios de mock (repositorios-mock.ts) usam esta classe.
  */
 @Injectable({ providedIn: 'root' })
 export class AlunoMockDb {

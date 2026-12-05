@@ -1,0 +1,116 @@
+<la-page-header
+  titulo="Exportar planilha"
+  subtitulo="Gera o .xlsx no layout da planilha v2, com a prescrição e o que o aluno registrou."
+/>
+
+@if (state.erroAlunos(); as erro) {
+  <la-error-retry [erro]="erro" (tentarDeNovo)="state.carregarAlunos()" />
+} @else if (!state.alunos()) {
+  <la-skeleton [quantidade]="2" rotulo="Carregando alunos…" />
+} @else {
+  <div class="passos">
+    <la-surface>
+      <label class="rotulo" for="exportar-aluno">Aluno</label>
+      <select
+        id="exportar-aluno"
+        class="campo"
+        [value]="state.alunoId() ?? ''"
+        (change)="onAluno($any($event.target).value)"
+      >
+        <option value="" [selected]="!state.alunoId()">Escolha o aluno</option>
+        @for (a of state.alunos(); track a.id) {
+          <option [value]="a.id" [selected]="a.id === state.alunoId()">
+            {{ a.nome }}{{ a.ativo ? '' : ' (desativado)' }}
+          </option>
+        }
+      </select>
+    </la-surface>
+
+    @if (state.alunoId()) {
+      @if (state.erroCiclos(); as erro) {
+        <la-error-retry [erro]="erro" (tentarDeNovo)="onAluno(state.alunoId() ?? '')" />
+      } @else if (state.carregandoCiclos()) {
+        <la-skeleton [quantidade]="2" rotulo="Carregando semanas…" />
+      } @else if (state.ciclosComSemanas().length === 0) {
+        <la-surface>
+          <p>Este aluno ainda não tem semanas no portal.</p>
+          <div class="acoes">
+            <a mat-flat-button [routerLink]="rotas.importar(state.alunoId()!)">Importar planilha</a>
+          </div>
+        </la-surface>
+      } @else {
+        <la-surface>
+          <label class="rotulo" for="exportar-ciclo">Ciclo</label>
+          <select id="exportar-ciclo" class="campo" (change)="onCiclo($any($event.target).value)">
+            @for (c of state.ciclosComSemanas(); track c.id) {
+              <option [value]="valorCiclo(c)" [selected]="c.id === state.cicloId()">
+                {{ rotuloCiclo(c) }}
+              </option>
+            }
+          </select>
+          <p class="secundario ajuda">Uma aba por semana, com o número da semana no nome.</p>
+        </la-surface>
+
+        <la-surface>
+          <fieldset class="semanas">
+            <legend class="rotulo">Semanas</legend>
+            <div class="acoes">
+              <button mat-button type="button" (click)="state.marcarTodas(true)">
+                Marcar todas
+              </button>
+              <button mat-button type="button" (click)="state.marcarTodas(false)">Desmarcar</button>
+            </div>
+            @for (s of state.semanas(); track s.id) {
+              <mat-checkbox
+                [checked]="state.marcadas().has(s.id)"
+                (change)="state.alternarSemana(s.id, $event.checked)"
+              >
+                Semana {{ s.numero }}
+                <span class="secundario">
+                  · {{ s.publicadaEm ? 'publicada ' + dataCurta(s.publicadaEm) : 'rascunho' }} ·
+                  {{ s.diasComRegistro }}/{{ s.diasDeTreino }} dias com registro
+                </span>
+              </mat-checkbox>
+            }
+          </fieldset>
+        </la-surface>
+
+        <div class="barra">
+          @if (state.erroGerar(); as e) {
+            <p class="erro" role="alert">
+              <mat-icon aria-hidden="true">error</mat-icon>{{ e.userMessage }}
+            </p>
+          }
+          @if (state.gerado(); as g) {
+            <div class="pronto" role="status">
+              <la-status-chip texto="Planilha gerada" tom="sucesso" icone="check_circle" />
+              <span class="secundario">{{ g.nome }}</span>
+              <button mat-button type="button" (click)="baixarDeNovo(g)">Baixar de novo</button>
+            </div>
+            @for (a of g.avisos; track $index) {
+              <p class="aviso"><mat-icon aria-hidden="true">warning</mat-icon>{{ a }}</p>
+            }
+          }
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="state.qtdMarcadas() === 0 || state.gerando()"
+            (click)="baixar()"
+          >
+            <mat-icon aria-hidden="true">download</mat-icon>
+            @if (state.gerando()) {
+              Gerando…
+            } @else {
+              Baixar .xlsx ({{ state.qtdMarcadas() }}
+              {{ state.qtdMarcadas() === 1 ? 'semana' : 'semanas' }})
+            }
+          </button>
+          <p class="secundario ajuda">
+            No Google Drive: Novo &gt; Upload de arquivo e abra com o Google Planilhas. Séries da 6ª
+            em diante vão para os Comentários do dia.
+          </p>
+        </div>
+      }
+    }
+  </div>
+}

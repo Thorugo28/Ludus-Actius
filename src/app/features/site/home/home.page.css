@@ -9,8 +9,8 @@
 .hero {
   position: relative;
   overflow: hidden;
-  background: var(--color-bg-inverse);
-  color: var(--color-text-on-inverse);
+  background: var(--color-bg-page);
+  color: var(--color-text-heading);
   padding-block: var(--space-14) var(--space-16);
 }
 
@@ -24,6 +24,18 @@
   background: var(--la-stripes);
   transform: skewX(-14deg);
   opacity: 0.9;
+}
+
+/* Capacete grande e apagado ao fundo, como na POC. Só decorativo. */
+.marca-dagua {
+  position: absolute;
+  top: 50%;
+  right: 24%;
+  height: min(26rem, 80%);
+  width: auto;
+  opacity: 0.14;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .titulo {
@@ -41,7 +53,7 @@
   font-family: var(--font-text);
   font-size: var(--font-xl);
   line-height: var(--lh-normal);
-  color: var(--color-text-on-inverse-muted);
+  color: var(--color-text-subtle);
   max-width: 34ch;
   margin-bottom: var(--space-8);
 }
@@ -52,23 +64,93 @@
   gap: var(--space-3);
 }
 
-.secundario {
-  --mat-button-outlined-label-text-color: var(--color-text-on-inverse);
-  --mat-button-outlined-outline-color: var(--color-border-on-inverse);
-}
-
-.hero a:focus-visible {
-  outline-color: var(--color-focus-ring-on-inverse);
-}
-
+/* ---------- Seções ---------- */
 .secao {
   padding-block: var(--space-14);
+  background: var(--color-bg-page);
 }
 
-.aviso {
+.faixa-cinza {
+  background: var(--color-bg-band);
+}
+
+.titulo-secao {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-2xl);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--letter-spacing-display);
+  color: var(--color-text-heading);
+  margin-bottom: var(--space-2);
+}
+
+.texto-secao {
+  font-family: var(--font-text);
+  font-size: var(--font-xl);
+  line-height: var(--lh-normal);
+  color: var(--color-text-subtle);
+  max-width: 60ch;
+  margin-bottom: var(--space-8);
+}
+
+.passos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-5);
+}
+
+.passo {
+  border-top: var(--border-width-thick) solid var(--color-brand);
+  padding-top: var(--space-4);
+}
+
+.passo-titulo {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-xl);
+  line-height: var(--lh-snug);
+  color: var(--color-text-heading);
+  margin-bottom: var(--space-1-5);
+}
+
+.passo-texto {
   font-family: var(--font-text);
   font-size: var(--font-lg);
-  color: var(--color-text-secondary);
+  line-height: var(--lh-normal);
+  color: var(--color-text-subtle);
+}
+
+.equipe {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+  gap: var(--space-5);
+}
+
+.cartao-equipe {
+  background: var(--color-bg-surface);
+  border-left: var(--border-width-thick) solid var(--color-brand);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+}
+
+.cartao-equipe .passo-titulo {
+  margin-bottom: 0;
+}
+
+.desde {
+  color: var(--color-brand-text);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-sm);
+  margin-block: var(--space-1) var(--space-3);
+}
+
+@media (max-width: 37.4375em) {
+  .marca-dagua {
+    display: none;
+  }
 }
 
 @media (min-width: 56.25em) {

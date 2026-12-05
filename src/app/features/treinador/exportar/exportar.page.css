@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+.passos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 48rem;
+}
+
+.ajuda {
+  margin-top: var(--space-2);
+}
+
+.semanas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.barra {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.pronto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.erro,
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.erro {
+  color: var(--status-danger);
+}
+
+.aviso {
+  color: var(--status-warning);
+}

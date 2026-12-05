@@ -8,7 +8,7 @@ import { MensagemDialogComponent, MensagemDialogData } from './mensagem-dialog.c
 export type ModalTamanho = 'sm' | 'md' | 'lg' | 'fullscreen';
 
 const LARGURAS: Record<Exclude<ModalTamanho, 'fullscreen'>, string> = {
-  sm: '320px',
+  sm: '420px',
   md: '500px',
   lg: '800px',
 };

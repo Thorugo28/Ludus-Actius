@@ -34,6 +34,8 @@ Tokens sugeridos para o front (Angular / CSS):
 }
 ```
 
+> **Atualização 03/12/2026.** Estes valores foram o ponto de partida. O portal agora é todo escuro e os tokens em uso estão em `src/styles/tokens.css` e em `docs/front/03-design-system.md` §2 (vermelho `#C62828` para preenchimento, `#F36B6F` para texto no escuro, fundo `#161618`). O símbolo foi redesenhado em vetor (`public/marca/`, origem em `C:\Projetos\Ludus Actius\Imagens\logo-vetor`) e aprovado pelo Miguel.
+
 ## Tipografia (estimada pelas imagens)
 
 - **Títulos e logotipo:** serifada romana em versalete, no estilo Trajan. Alternativa gratuita no Google Fonts: **Cinzel**.

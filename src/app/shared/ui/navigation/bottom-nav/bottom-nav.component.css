@@ -1,7 +1,7 @@
 :host {
   display: block;
-  background: var(--color-bg-surface);
-  border-top: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-bg-deep);
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
   padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
@@ -34,7 +34,7 @@
 }
 
 .item.ativo {
-  color: var(--color-brand);
+  color: var(--color-brand-text);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -53,7 +53,7 @@
     height: 100%;
     width: var(--rail-width);
     border-top: 0;
-    border-right: var(--border-width-thin) solid var(--color-border-default);
+    border-right: var(--border-width-thin) solid var(--color-border-subtle);
     padding: var(--space-4) 0;
   }
 

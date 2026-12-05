@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
 
-const wip = () => import('@shared/ui/feedbacks/wip/wip.component').then((m) => m.WipComponent);
-
-/** Painel do treinador. Telas placeholder (la-wip) até as etapas 3 a 5. */
+/**
+ * Painel do treinador: alunos, aluno, semana do aluno, importar e exportar (etapa 5);
+ * evolução/histórico do aluno e catálogo de exercícios (etapa 6).
+ */
 export const TREINADOR_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'alunos' },
   {
@@ -12,8 +13,7 @@ export const TREINADOR_ROUTES: Routes = [
       {
         path: '',
         title: 'Alunos',
-        loadComponent: wip,
-        data: { titulo: 'Alunos', descricao: 'Lista de alunos com busca e status.', etapa: 5 },
+        loadComponent: () => import('./alunos/alunos.page').then((m) => m.AlunosPage),
       },
       {
         path: ':alunoId',
@@ -22,44 +22,42 @@ export const TREINADOR_ROUTES: Routes = [
           {
             path: '',
             title: 'Aluno',
-            loadComponent: wip,
-            data: { titulo: 'Aluno', descricao: 'Dados, semanas, feedbacks e séries.', etapa: 5 },
+            loadComponent: () =>
+              import('./aluno-detalhe/aluno-detalhe.page').then((m) => m.AlunoDetalhePage),
           },
           {
             path: 'semanas/:semanaId',
             title: 'Semana do aluno',
-            loadComponent: wip,
-            data: {
-              breadcrumb: 'Semana',
-              titulo: 'Semana do aluno',
-              descricao: 'Prescrição e registro lado a lado.',
-              etapa: 5,
-            },
+            loadComponent: () => import('./semana/semana.page').then((m) => m.SemanaPage),
+            data: { breadcrumb: 'Semana' },
+          },
+          {
+            path: 'evolucao',
+            title: 'Evolução do aluno',
+            loadComponent: () =>
+              import('./aluno-evolucao/aluno-evolucao.page').then((m) => m.AlunoEvolucaoPage),
+            data: { breadcrumb: 'Evolução' },
           },
           {
             path: 'importar',
             title: 'Importar planilha',
-            loadComponent: wip,
-            data: {
-              breadcrumb: 'Importar planilha',
-              titulo: 'Importar planilha',
-              descricao: 'Upload do .xlsx v2, prévia e confirmação.',
-              etapa: 4,
-            },
+            loadComponent: () => import('./importar/importar.page').then((m) => m.ImportarPage),
+            data: { breadcrumb: 'Importar planilha' },
           },
         ],
       },
     ],
   },
   {
+    path: 'exercicios',
+    title: 'Exercícios',
+    loadComponent: () => import('./exercicios/exercicios.page').then((m) => m.ExerciciosPage),
+    data: { breadcrumb: 'Exercícios' },
+  },
+  {
     path: 'exportar',
     title: 'Exportar',
-    loadComponent: wip,
-    data: {
-      breadcrumb: 'Exportar',
-      titulo: 'Exportar planilha',
-      descricao: 'Gera o .xlsx no layout v2.',
-      etapa: 5,
-    },
+    loadComponent: () => import('./exportar/exportar.page').then((m) => m.ExportarPage),
+    data: { breadcrumb: 'Exportar' },
   },
 ];

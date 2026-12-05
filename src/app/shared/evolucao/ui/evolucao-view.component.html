@@ -1,0 +1,99 @@
+<div class="filtros">
+  <div class="segmentos" role="group" aria-label="Levantamento">
+    @for (l of levantamentos; track l) {
+      <button
+        type="button"
+        class="segmento"
+        [class.ativo]="l === levantamento()"
+        [attr.aria-pressed]="l === levantamento()"
+        (click)="onLevantamento(l)"
+      >
+        {{ nomes[l] }}
+      </button>
+    }
+  </div>
+  <div>
+    <label class="rotulo" [for]="idBase() + '-periodo'">Período</label>
+    <select
+      class="campo"
+      [id]="idBase() + '-periodo'"
+      (change)="onPeriodo($any($event.target).value)"
+    >
+      @for (p of periodos; track p) {
+        <option [value]="p" [selected]="p === periodo()">{{ rotulosPeriodo[p] }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+<la-surface class="resumo">
+  <div class="atual">
+    <span class="rotulo">E1RM atual · {{ nomes[levantamento()] }}</span>
+    @if (atual(); as a) {
+      <strong class="valor">{{ kg(a.e1rmKg) }} kg</strong>
+      @if (a.fonte === 'estimado') {
+        <span class="selo">estimado</span>
+      }
+    } @else {
+      <strong class="valor">—</strong>
+    }
+  </div>
+  <div class="texto-resumo" aria-live="polite">
+    @for (linha of resumo(); track $index) {
+      <p>{{ linha }}</p>
+    }
+  </div>
+</la-surface>
+
+@if (temGrafico()) {
+  <la-surface class="grafico">
+    @defer (on viewport) {
+      <la-evolucao-chart [treinador]="treinador()" [estimados]="estimados()" />
+    } @placeholder {
+      <la-skeleton [quantidade]="1" rotulo="Carregando o gráfico…" />
+    }
+  </la-surface>
+}
+
+<section class="marcas" [attr.aria-labelledby]="idBase() + '-marcas'">
+  <h2 class="titulo" [id]="idBase() + '-marcas'">Marcas do treinador</h2>
+  @if (marcas().length === 0) {
+    <p class="secundario">Nenhuma marca de {{ nomes[levantamento()].toLowerCase() }} no período.</p>
+  } @else {
+    <ul class="lista-marcas">
+      @for (m of marcas(); track m.id) {
+        <li>
+          <span class="marca-valor">{{ kg(m.e1rmKg) }} kg</span>
+          <span class="marca-info">
+            <span>{{ dataCurta(m.data) }} · {{ rotulosOrigem[m.origem] }}</span>
+            @if (m.origem === 'cabecalho' && m.reps > 1) {
+              <span class="secundario">{{ kg(m.cargaKg) }} × {{ m.reps }} na planilha</span>
+            }
+            @if (m.semanaNumero !== null) {
+              <span class="secundario">Semana {{ m.semanaNumero }}</span>
+            }
+            @if (m.observacao) {
+              <span class="secundario">“{{ m.observacao }}”</span>
+            }
+          </span>
+          @if (podeEditar() && m.origem === 'manual') {
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="
+                'Apagar a marca de ' + kg(m.e1rmKg) + ' kg de ' + dataCurta(m.data)
+              "
+              (click)="removerMarca.emit(m)"
+            >
+              <mat-icon aria-hidden="true">delete</mat-icon>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+  <p class="nota">
+    O E1RM informado pelo treinador (no painel ou na planilha) é o que vale. O estimado das séries
+    usa a {{ metodo }} com o RPE prescrito e serve só de referência.
+  </p>
+</section>

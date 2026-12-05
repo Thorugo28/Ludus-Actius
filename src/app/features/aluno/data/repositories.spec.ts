@@ -1,16 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { InformacoesRepository } from './informacoes.repository';
 import { AlunoMockDb, CHAVE_MOCK_DB } from './mock/aluno-mock.db';
+import { provideDadosDemo } from './mock/repositorios-mock';
 import { RegistroRepository } from './registro.repository';
 import { TreinoRepository } from './treino.repository';
 
-describe('repositórios do aluno (mock da etapa 2)', () => {
+describe('repositórios do aluno (modo demonstração)', () => {
   let treino: TreinoRepository;
   let registro: RegistroRepository;
 
   beforeEach(() => {
     localStorage.clear();
     TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: provideDadosDemo() });
     TestBed.inject(AlunoMockDb).latenciaMs = 0;
     treino = TestBed.inject(TreinoRepository);
     registro = TestBed.inject(RegistroRepository);

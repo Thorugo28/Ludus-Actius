@@ -123,6 +123,8 @@ O front começa com dados mockados atrás dos repositórios (`*.repository.ts`).
 
 ## Etapa 4 — Importador da planilha v2
 
+**Situação (04/12/2026):** em código, não commitado. Parser em `features/planilha/` (lê as duas planilhas de teste do Drive do Victor), RPC `aplicar_importacao` (migration `20261204120000_importacao.sql`, prévia = a mesma RPC em modo simulação), tela `/painel/alunos/:id/importar` e lista mínima de alunos. Testes: pgTAP da importação em `supabase/tests/importacao.test.sql`, unitários (parser com 100% das linhas e ~97% dos ramos) e E2E. As abas Planos de Competição e o resto de Informações Relevantes (macrociclo, volume) ainda não são importados: só as Recomendações, opcional.
+
 **Objetivo:** transformar a planilha do Miguel em dados no Supabase, com prévia e sem perder registros do aluno.
 
 **Entregáveis**
@@ -144,6 +146,8 @@ O front começa com dados mockados atrás dos repositórios (`*.repository.ts`).
 
 ## Etapa 5 — Painel do treinador
 
+**Situação (04/12/2026):** em código, não commitado. View `alunos_painel` (migration `20261205120000_painel_treinador.sql`, pgTAP em `supabase/tests/painel.test.sql`), telas Alunos (busca/status na URL, alertas), Novo aluno/Editar, Desativar/Reativar, Aluno, Semana (comentário, ajuste da prescrição, publicar) e Exportar (.xlsx v2 gerado no navegador, round-trip testado com o importador). Falta conferir com o Miguel e abrir um .xlsx exportado no Google Sheets de verdade.
+
 **Objetivo:** o Miguel gerencia alunos e planilhas sozinho.
 
 **Entregáveis**
@@ -163,6 +167,8 @@ O front começa com dados mockados atrás dos repositórios (`*.repository.ts`).
 ---
 
 ## Etapa 6 — Histórico e evolução de 1RM
+
+> **Status (04/12/2026): em código, sem commit.** Respostas do Miguel: E1RM pela tabela de RPE do RTS como padrão provisório (ele vai passar a forma exata; trocar só `shared/utils/e1rm.ts`) e campo para o treinador informar o E1RM "de cabeça", que vale mais que o calculado. Cada nome de exercício conta separado; só diferenças triviais (maiúsculas, acento, espaço, ponto no fim) juntam sozinhas; o resto o treinador junta na tela Exercícios.
 
 **Objetivo:** o aluno (e o Miguel) acompanha a evolução ao longo do tempo.
 
@@ -184,12 +190,15 @@ O front começa com dados mockados atrás dos repositórios (`*.repository.ts`).
 
 **Objetivo:** página institucional da Ludus Actius para dar credibilidade e captar alunos.
 
-**Entregáveis**
-- Home, Conheça-nos (sobre) e Faça parte (contato), no `site-layout` com a identidade da marca (Cinzel/EB Garamond, blocos escuros).
-- Pré-renderização (SSG) para SEO e prévia de link; og-image e favicon.
-- Botão "Entrar" levando ao login.
+> **Status (04/12/2026): concluída em código, sem commit.** O Miguel aprovou a home da POC, então o site é **uma página só**, igual à POC, com as correções dele: hero, Como funciona ("Resultados constantes e base sólida."), Conheça-nos (`#sobre`, só o cartão "Equipe Ludus") e Faça parte (`#contato`). `/sobre` e `/contato` continuam valendo e levam à seção da home. O contato é uma seção simples (WhatsApp, Instagram, e-mail), sem formulário nem passo a passo; os dados ficam em `src/app/features/site/contato/contato-site.ts` e, enquanto forem `null`, aparecem como "Em breve". Regra do CREF coberta por teste: nenhum nome de treinador no site.
+>
+> **Falta do Miguel:** número do WhatsApp, usuário do Instagram, e-mail de contato e o texto definitivo do Conheça-nos (hoje é o provisório da POC). A pré-renderização (SSG) e a og-image passaram para a etapa 8, junto com o domínio.
 
-**Dependências:** etapa 1 e **conteúdo do Miguel** (textos, fotos, contato, logo vetorial e cores oficiais). A estrutura pode ser feita antes e preenchida depois; corre em paralelo com 2 a 6.
+**Entregáveis**
+- Home de página única (hero, Como funciona, Conheça-nos, Faça parte) no `site-layout`, com a identidade da marca (Cinzel/EB Garamond, tema escuro). Cabeçalho com âncoras e botão "Entrar".
+- Contatos num único arquivo de configuração, fácil de trocar.
+
+**Dependências:** etapa 1 e **conteúdo do Miguel** (contatos e texto do Conheça-nos).
 
 **Critério de pronto:** o Miguel aprovou os textos e o visual, e as páginas passam no Lighthouse (SEO e acessibilidade) sem alertas graves.
 
@@ -199,12 +208,15 @@ O front começa com dados mockados atrás dos repositórios (`*.repository.ts`).
 
 **Objetivo:** portal no ar, com custo apenas do domínio.
 
+> **Status (05/12/2026): hospedagem preparada, sem commit.** Cloudflare Workers com static assets (`wrangler.jsonc`, fallback de SPA), domínio `ludusactius.com.br` com `www` redirecionando para o principal. Configuração exata do painel em `docs/deploy-cloudflare.md`. **Falta:** projeto Supabase de produção do Miguel (URL e chave publishable vão em `environment.prod.ts`; até lá o site público funciona e o login mostra erro), SSG e og-image.
+
 **Entregáveis**
 - Projeto Supabase de produção (plano gratuito), com Google OAuth configurado para o domínio final.
 - Hospedagem estática gratuita (Cloudflare Pages, Netlify ou similar) com fallback de SPA e build automático a partir do repositório.
 - Domínio registrado e apontado, com HTTPS.
 - `environment.prod.ts` só com valores públicos (URL e chave publishable).
 - Acompanhamento dos limites do plano gratuito (pausa por inatividade, armazenamento).
+- Site público: pré-renderização (SSG) da home para SEO e prévia de link, og-image e `<meta>` com o domínio final (veio da etapa 7).
 
 **Dependências:** etapas 3 a 7. Precisa da decisão de **nome e domínio** com o Miguel.
 

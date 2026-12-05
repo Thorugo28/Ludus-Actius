@@ -36,6 +36,14 @@ describe('authGuard', () => {
     expect(TestBed.runInInjectionContext(() => authGuard(rota, estado('/app')))).toBe(true);
   });
 
+  it('logado sem convite vai para /acesso-negado', () => {
+    const { fake, provider } = provideAuthFake();
+    fake.semConvite();
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provider] });
+    const resultado = TestBed.runInInjectionContext(() => authGuard(rota, estado('/app')));
+    expect(serializar(resultado)).toBe('/acesso-negado');
+  });
+
   it('sem sessão manda para /entrar com a URL de volta', () => {
     configurar(null);
     const resultado = TestBed.runInInjectionContext(() =>

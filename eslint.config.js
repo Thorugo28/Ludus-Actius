@@ -13,7 +13,17 @@ const prettier = require('eslint-config-prettier');
  * (features → shared → core; features não importam umas das outras).
  */
 module.exports = defineConfig([
-  { ignores: ['dist/**', 'coverage/**', '.angular/**', 'test-results/**', 'playwright-report/**'] },
+  {
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      '.angular/**',
+      'test-results/**',
+      'playwright-report/**',
+      // Gerado por `npm run db:types`: não editar nem lintar.
+      'src/app/core/supabase/database.types.ts',
+    ],
+  },
   {
     files: ['**/*.ts'],
     extends: [
@@ -129,7 +139,7 @@ module.exports = defineConfig([
             },
             {
               from: { element: { type: 'testing' } },
-              allow: { to: { element: { types: ['core', 'shared', 'testing'] } } },
+              allow: { to: { element: { types: ['core', 'shared', 'testing', 'planilha'] } } },
             },
           ],
         },

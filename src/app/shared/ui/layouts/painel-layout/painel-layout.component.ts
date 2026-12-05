@@ -14,6 +14,7 @@ import { LogoComponent } from '../../primitives/logo/logo.component';
 
 export const NAV_TREINADOR: readonly NavItem[] = [
   { rota: ROTAS.painel.alunos, rotulo: 'Alunos', icone: 'group' },
+  { rota: ROTAS.painel.exercicios, rotulo: 'Exercícios', icone: 'fitness_center' },
   { rota: ROTAS.painel.exportar, rotulo: 'Exportar', icone: 'download' },
 ];
 

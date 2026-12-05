@@ -66,6 +66,6 @@ describe('ModalService', () => {
     expect(abrir.mock.calls[1][1]).toMatchObject({ width: '100vw', height: '100dvh' });
 
     modal.abrir(Conteudo, 'sm');
-    expect(abrir.mock.calls[2][1]).toMatchObject({ width: '320px' });
+    expect(abrir.mock.calls[2][1]).toMatchObject({ width: '420px' });
   });
 });

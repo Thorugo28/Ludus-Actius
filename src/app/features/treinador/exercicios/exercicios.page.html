@@ -1,0 +1,93 @@
+<la-page-header
+  titulo="Exercícios"
+  subtitulo="Cada nome da planilha conta separado no histórico. Junte aqui só os que são o mesmo exercício."
+/>
+
+<div class="filtros" role="search">
+  <label class="rotulo" for="busca-exercicios">Buscar</label>
+  <input
+    id="busca-exercicios"
+    class="campo"
+    type="search"
+    placeholder="Nome do exercício"
+    autocomplete="off"
+    [value]="filtro.valores().busca"
+    (input)="onBusca($any($event.target).value)"
+  />
+</div>
+
+@if (estado.error(); as erro) {
+  <la-error-retry [erro]="erro" (tentarDeNovo)="carregar()" />
+} @else if (!estado.temDados()) {
+  <la-skeleton [quantidade]="5" rotulo="Carregando exercícios…" />
+} @else if (visiveis().length === 0) {
+  <la-empty-state
+    titulo="Nenhum exercício encontrado"
+    mensagem="Os nomes aparecem aqui depois da primeira planilha importada."
+    icone="fitness_center"
+  />
+} @else {
+  <ul class="itens" aria-label="Exercícios">
+    @for (item of visiveis(); track item.nomeNormalizado) {
+      <li>
+        <la-surface class="item">
+          <div class="item-topo">
+            <div>
+              <h2 class="item-nome">{{ item.nome }}</h2>
+              <p class="secundario">
+                {{ item.ocorrencias }} {{ item.ocorrencias === 1 ? 'vez' : 'vezes' }} nas planilhas
+                @if (!item.id) {
+                  · fora do catálogo
+                }
+              </p>
+            </div>
+            <div class="base">
+              <label class="rotulo" [for]="'base-' + item.nomeNormalizado"
+                >Representa na Evolução</label
+              >
+              <select
+                class="campo"
+                [id]="'base-' + item.nomeNormalizado"
+                (change)="definirBase(item, $any($event.target).value)"
+              >
+                <option value="" [selected]="!item.levantamentoBase">Nenhum</option>
+                @for (l of levantamentos; track l) {
+                  <option [value]="l" [selected]="item.levantamentoBase === l">
+                    {{ nomesLev[l] }}
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+          @if (item.nomes.length > 1) {
+            <ul class="nomes" aria-label="Nomes que contam como este exercício">
+              @for (n of item.nomes; track n.nomeNormalizado; let primeiro = $first) {
+                <li class="nome">
+                  <span>{{ n.nome }}</span>
+                  <span class="secundario">{{ n.ocorrencias }}</span>
+                  @if (!primeiro) {
+                    <button
+                      mat-icon-button
+                      type="button"
+                      class="separar"
+                      [attr.aria-label]="'Separar ' + n.nome"
+                      (click)="separar(item, n)"
+                    >
+                      <mat-icon aria-hidden="true">close</mat-icon>
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          <div class="acoes">
+            <button mat-stroked-button type="button" (click)="juntar(item)">
+              <mat-icon aria-hidden="true">merge</mat-icon>
+              Juntar com…
+            </button>
+          </div>
+        </la-surface>
+      </li>
+    }
+  </ul>
+}

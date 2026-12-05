@@ -25,7 +25,7 @@ export type StatusChipTom = 'sucesso' | 'aviso' | 'perigo' | 'info' | 'neutro';
       padding: var(--space-0-5) var(--space-2);
       border-radius: var(--radius-full);
       background: var(--color-bg-muted);
-      color: var(--color-text-secondary);
+      color: var(--color-text-subtle);
     }
     :host(.tom-sucesso) {
       background: var(--status-success-bg);

@@ -1,0 +1,122 @@
+<la-page-header titulo="Evolução e histórico" [subtitulo]="nomeAluno() ?? ''">
+  <a acao mat-stroked-button [routerLink]="rotas.aluno(alunoId())">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    Voltar ao aluno
+  </a>
+</la-page-header>
+
+<div class="abas" role="tablist" aria-label="Visão">
+  <button
+    type="button"
+    role="tab"
+    class="aba"
+    [class.ativa]="filtro.valores().aba === 'evolucao'"
+    [attr.aria-selected]="filtro.valores().aba === 'evolucao'"
+    (click)="onAba('evolucao')"
+  >
+    <mat-icon aria-hidden="true">trending_up</mat-icon>
+    Evolução
+  </button>
+  <button
+    type="button"
+    role="tab"
+    class="aba"
+    [class.ativa]="filtro.valores().aba === 'historico'"
+    [attr.aria-selected]="filtro.valores().aba === 'historico'"
+    (click)="onAba('historico')"
+  >
+    <mat-icon aria-hidden="true">history</mat-icon>
+    Histórico
+  </button>
+</div>
+
+@if (state.erro(); as erro) {
+  <la-error-retry [erro]="erro" (tentarDeNovo)="state.recarregar()" />
+} @else if (state.dados(); as dados) {
+  @if (filtro.valores().aba === 'evolucao') {
+    <div class="evolucao">
+      <la-evolucao-view
+        idBase="painel-evolucao"
+        [dados]="dados"
+        [levantamento]="filtro.valores().levantamento"
+        [periodo]="filtro.valores().periodo"
+        [podeEditar]="true"
+        (mudarLevantamento)="onLevantamento($event)"
+        (mudarPeriodo)="onPeriodo($event)"
+        (removerMarca)="remover($event)"
+      />
+
+      <la-surface class="form-marca">
+        <form (submit)="salvarMarca($event)" novalidate>
+          <h2 class="secao-titulo">
+            Informar E1RM de {{ nomes[filtro.valores().levantamento].toLowerCase() }}
+          </h2>
+          <p class="secundario">
+            O E1RM que você informa "de cabeça" vale mais que o estimado das séries e aparece para o
+            aluno.
+          </p>
+          <div class="campos">
+            <div>
+              <label class="rotulo" for="marca-kg">E1RM (kg)</label>
+              <input
+                id="marca-kg"
+                class="campo"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="182,5"
+                [value]="novoKg()"
+                (input)="novoKg.set($any($event.target).value)"
+              />
+            </div>
+            <div>
+              <label class="rotulo" for="marca-data">Data</label>
+              <input
+                id="marca-data"
+                class="campo"
+                type="date"
+                [max]="hoje"
+                [value]="novaData()"
+                (input)="novaData.set($any($event.target).value)"
+              />
+            </div>
+            <div class="campo-obs">
+              <label class="rotulo" for="marca-obs">Observação (opcional)</label>
+              <input
+                id="marca-obs"
+                class="campo"
+                autocomplete="off"
+                maxlength="200"
+                [value]="novaObs()"
+                (input)="novaObs.set($any($event.target).value)"
+              />
+            </div>
+          </div>
+          @if (erroForm() ?? state.erroMarca()?.userMessage; as msg) {
+            <p class="erro" role="alert">{{ msg }}</p>
+          }
+          <div class="acoes">
+            <button mat-flat-button type="submit" [disabled]="state.salvando()">
+              <mat-icon aria-hidden="true">save</mat-icon>
+              Salvar E1RM
+            </button>
+          </div>
+        </form>
+      </la-surface>
+    </div>
+  } @else {
+    <la-historico-view
+      idBase="painel-historico"
+      [registros]="registros()"
+      [exercicio]="filtro.valores().exercicio"
+      [periodo]="filtro.valores().periodo"
+      (escolherExercicio)="onExercicio($event)"
+      (mudarPeriodo)="onPeriodo($event)"
+    />
+    <p class="secundario rodape">
+      Nomes diferentes contam separado. Para juntar variações de nome, use
+      <a [routerLink]="rotas.exercicios">Exercícios</a>.
+    </p>
+  }
+} @else {
+  <la-skeleton [quantidade]="4" rotulo="Carregando a evolução…" />
+}

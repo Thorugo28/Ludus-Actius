@@ -23,8 +23,8 @@ import { rotuloRpe } from '../../../utils/cargas';
       line-height: var(--lh-snug);
       padding: var(--space-0-5) var(--space-2);
       border-radius: var(--radius-sm);
-      background: var(--color-bg-inverse);
-      color: var(--color-text-on-inverse);
+      background: var(--color-bg-emphasis);
+      color: var(--color-text-on-emphasis);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -11,7 +11,7 @@
     'cabecalho'
     'conteudo'
     'navegacao';
-  background: var(--color-bg-muted);
+  background: var(--color-bg-page);
 }
 
 .cabecalho {
@@ -21,9 +21,22 @@
   gap: var(--space-3);
   min-height: var(--header-height);
   padding: env(safe-area-inset-top, 0) var(--space-4) 0;
-  background: var(--color-bg-inverse);
-  color: var(--color-text-on-inverse);
+  background: var(--color-bg-deep);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+  color: var(--color-text-heading);
   z-index: var(--z-header);
+}
+
+.logo {
+  display: flex;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.logo:focus-visible {
+  outline: var(--border-width-thick) solid var(--color-focus-ring);
+  outline-offset: var(--space-0-5);
 }
 
 .titulo {
@@ -54,10 +67,6 @@
   font-size: var(--font-sm);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
-}
-
-.avatar:focus-visible {
-  outline-color: var(--color-focus-ring-on-inverse);
 }
 
 .conta {

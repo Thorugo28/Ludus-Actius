@@ -4,7 +4,7 @@ import { AuthFacade } from '@core/auth/auth.facade';
 import { ROTAS } from '@core/routing/route-paths';
 import { AccessDeniedComponent } from '@shared/ui/feedbacks/access-denied/access-denied.component';
 
-/** E-mail sem convite (a regra real chega na etapa 3). */
+/** E-mail sem convite: recusado pelo hook do banco ou logado sem papel (meu_acesso). */
 @Component({
   selector: 'la-acesso-negado-page',
   imports: [AccessDeniedComponent],

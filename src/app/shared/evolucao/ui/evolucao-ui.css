@@ -1,0 +1,297 @@
+/* Histórico e Evolução (aluno e painel). Mobile first, só tokens. */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: end;
+}
+
+@media (min-width: 40em) {
+  .filtros {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.rotulo {
+  display: block;
+  font-size: var(--font-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-1);
+}
+
+.campo {
+  width: 100%;
+  min-height: var(--space-12);
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: var(--font-base);
+  color: var(--color-text-body);
+  background: var(--color-bg-field);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.campo:focus-visible,
+.grupo:focus-visible,
+.segmento:focus-visible {
+  outline: var(--border-width-thick) solid var(--color-focus-ring);
+  outline-offset: var(--space-0-5);
+}
+
+.titulo {
+  font-size: var(--font-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-heading);
+}
+
+.secundario {
+  color: var(--color-text-secondary);
+  font-size: var(--font-sm);
+}
+
+.nota {
+  color: var(--color-text-secondary);
+  font-size: var(--font-xs);
+}
+
+/* Lista de exercícios */
+.grupos,
+.sessoes,
+.lista-marcas,
+.series {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.grupos {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.grupos li + li {
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.grupo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'nome seta'
+    'info seta';
+  align-items: center;
+  gap: var(--space-0-5) var(--space-3);
+  width: 100%;
+  min-height: var(--space-14);
+  padding: var(--space-3) var(--space-4);
+  font: inherit;
+  text-align: left;
+  color: var(--color-text-body);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.grupo:hover {
+  background: var(--color-bg-band);
+}
+
+.grupo-nome {
+  grid-area: nome;
+  font-weight: var(--font-weight-semibold);
+}
+
+.grupo .secundario {
+  grid-area: info;
+}
+
+.seta {
+  grid-area: seta;
+  color: var(--color-text-secondary);
+}
+
+/* Resumo */
+.resumo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+}
+
+.numeros dt {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+.numeros dd {
+  margin: 0;
+  font-size: var(--font-lg);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sessões */
+.sessoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sessao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sessao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.series {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin-top: var(--space-1);
+}
+
+.series li {
+  padding: var(--space-1) var(--space-2);
+  font-variant-numeric: tabular-nums;
+  background: var(--color-bg-muted);
+  border-radius: var(--radius-sm);
+}
+
+.series li.destaque {
+  background: var(--color-bg-selected);
+  font-weight: var(--font-weight-semibold);
+}
+
+.estimado {
+  font-size: var(--font-sm);
+}
+
+/* Evolução */
+.segmentos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-bg-field);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+
+.segmento {
+  min-height: var(--space-10);
+  padding: var(--space-2);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-subtle);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.segmento.ativo {
+  color: var(--color-text-on-brand);
+  background: var(--color-brand);
+}
+
+.atual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.atual .rotulo {
+  width: 100%;
+  margin: 0;
+}
+
+.valor {
+  font-size: var(--font-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.selo {
+  padding: var(--space-0-5) var(--space-2);
+  font-size: var(--font-xs);
+  color: var(--color-text-subtle);
+  background: var(--color-bg-muted);
+  border-radius: var(--radius-full);
+}
+
+.texto-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-sm);
+  color: var(--color-text-subtle);
+}
+
+.grafico {
+  min-height: 16rem;
+}
+
+.marcas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.lista-marcas {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-lg);
+}
+
+.lista-marcas li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.lista-marcas li + li {
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.marca-valor {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-heading);
+}
+
+.marca-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+}

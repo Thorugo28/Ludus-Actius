@@ -11,8 +11,8 @@
   >
     <mat-icon aria-hidden="true">{{ isCelular() && gavetaAberta() ? 'close' : 'menu' }}</mat-icon>
   </button>
-  <a class="logo" [routerLink]="rotas.painel.alunos" aria-label="Painel do treinador">
-    <la-logo fundo="escuro" tamanho="sm" />
+  <a class="logo" [routerLink]="rotas.home" aria-label="Ludus Actius, página inicial do site">
+    <la-logo tamanho="sm" />
   </a>
   <span class="usuario">{{ perfil()?.nome }}</span>
   <button mat-button type="button" class="sair" (click)="onSair()">

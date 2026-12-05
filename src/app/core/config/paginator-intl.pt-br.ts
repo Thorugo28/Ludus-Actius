@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Provider } from '@angular/core';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 
 /** Textos do paginador do Material em pt-BR. */
@@ -17,3 +17,6 @@ export class PaginatorIntlPtBr extends MatPaginatorIntl {
     return `${inicio + 1} – ${fim} de ${total}`;
   };
 }
+
+/** Nos `providers` da tela que usar `mat-paginator` (fora do app.config; ver CAMPOS_PADRAO). */
+export const PAGINADOR_PT_BR: Provider = { provide: MatPaginatorIntl, useClass: PaginatorIntlPtBr };

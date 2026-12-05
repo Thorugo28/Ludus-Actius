@@ -1,0 +1,85 @@
+@if (state.erro(); as erro) {
+  <la-page-header titulo="Semana" />
+  <la-error-retry [erro]="erro" (tentarDeNovo)="recarregar()" />
+} @else if (state.semana(); as s) {
+  <la-page-header [titulo]="'Semana ' + s.numero" [subtitulo]="subtitulo()">
+    <div acao class="acoes">
+      <a mat-button [routerLink]="rotas.aluno(alunoId())">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon>
+        Aluno
+      </a>
+      <a
+        mat-stroked-button
+        [routerLink]="rotas.exportar"
+        [queryParams]="{ aluno: alunoId(), ciclo: s.ciclo?.id ?? null, semanas: s.id }"
+      >
+        <mat-icon aria-hidden="true">download</mat-icon>
+        Exportar
+      </a>
+    </div>
+  </la-page-header>
+
+  <div class="resumo">
+    <span class="chips">
+      @if (s.publicadaEm) {
+        <la-status-chip
+          [texto]="'Publicada em ' + dataCurta(s.publicadaEm)"
+          tom="sucesso"
+          icone="visibility"
+        />
+      } @else {
+        <la-status-chip texto="Rascunho: o aluno não vê" icone="visibility_off" />
+      }
+      @if (!s.alunoAtivo) {
+        <la-status-chip texto="Aluno desativado" icone="block" />
+      }
+    </span>
+    <span class="secundario">
+      {{ state.totais().comRegistro }}/{{ state.totais().dias }} dias com registro ·
+      {{ state.totais().feedbacks }}
+      {{ state.totais().feedbacks === 1 ? 'feedback' : 'feedbacks' }}
+    </span>
+    <button
+      mat-stroked-button
+      type="button"
+      class="publicar"
+      [disabled]="state.publicando() || (!s.publicadaEm && !s.alunoAtivo)"
+      (click)="alternarPublicacao()"
+    >
+      <mat-icon aria-hidden="true">{{ s.publicadaEm ? 'visibility_off' : 'publish' }}</mat-icon>
+      {{ s.publicadaEm ? 'Voltar para rascunho' : 'Publicar semana' }}
+    </button>
+  </div>
+
+  @if (s.ciclo?.objetivos; as objetivos) {
+    <p class="objetivos"><strong>Objetivos do ciclo:</strong> {{ objetivos }}</p>
+  }
+
+  @if (s.dias.length > 1) {
+    <nav class="dias-nav" aria-label="Dias da semana">
+      @for (d of s.dias; track d.id) {
+        <button mat-stroked-button type="button" (click)="irParaDia(d.numero)">
+          Dia {{ d.numero }}
+        </button>
+      }
+    </nav>
+  }
+
+  <div class="dias">
+    @for (d of s.dias; track d.id) {
+      <la-dia-painel
+        [dia]="d"
+        [salvando]="state.salvandoComentario().has(d.id)"
+        (salvarComentario)="onComentario(d.id, $event)"
+        (ajustar)="onAjustar($event)"
+        (adicionar)="onAdicionar(d.id)"
+        (remover)="onRemover(d.id, $event)"
+      />
+    } @empty {
+      <p class="secundario">Esta semana não tem dias.</p>
+    }
+  </div>
+} @else {
+  <la-page-header titulo="Semana" />
+  <la-skeleton [quantidade]="3" rotulo="Carregando a semana…" />
+}

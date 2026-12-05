@@ -1,10 +1,8 @@
 import { Routes } from '@angular/router';
 
-const wip = () => import('@shared/ui/feedbacks/wip/wip.component').then((m) => m.WipComponent);
-
 /**
- * Área do aluno. Etapa 2: Início, Treino do dia e Informações com dados de mock
- * (repositórios em `data/`). Histórico e Evolução ficam para a etapa 6.
+ * Área do aluno: Início, Treino do dia, Informações (etapa 2) e Histórico e
+ * Evolução (etapa 6, telas em `@shared/evolucao`, que o painel também usa).
  */
 export const ALUNO_ROUTES: Routes = [
   {
@@ -21,22 +19,12 @@ export const ALUNO_ROUTES: Routes = [
   {
     path: 'historico',
     title: 'Histórico',
-    loadComponent: wip,
-    data: {
-      titulo: 'Histórico',
-      descricao: 'Séries registradas por exercício e período.',
-      etapa: 6,
-    },
+    loadComponent: () => import('./historico/historico.page').then((m) => m.HistoricoPage),
   },
   {
     path: 'evolucao',
     title: 'Evolução',
-    loadComponent: wip,
-    data: {
-      titulo: 'Evolução',
-      descricao: 'Evolução do E1RM em agachamento, supino e terra.',
-      etapa: 6,
-    },
+    loadComponent: () => import('./evolucao/evolucao.page').then((m) => m.EvolucaoPage),
   },
   {
     path: 'informacoes',

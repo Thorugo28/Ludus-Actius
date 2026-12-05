@@ -41,8 +41,8 @@ Este harness parte dos padrões de arquitetura de front-end que o Victor usa no 
 | Layout único com menu lateral e breadcrumb | Três layouts: site público, app do aluno (barra inferior) e painel do treinador (menu lateral + breadcrumb) | Públicos diferentes; o aluno usa celular |
 | Escala de fonte base 14 px, densa | Base 16 px, mobile first; 14 px só em tabelas do painel | Uso no celular durante o treino; inputs < 16 px causam zoom no iOS |
 | Fonte mono para números | `tabular-nums` na fonte de interface | Mesmo alinhamento, sem uma terceira família |
-| Tema só claro | Site escuro; app claro/escuro por preferência | A marca é escura; aluno pode treinar em ambiente com pouca luz |
-| Paleta e tipografia institucionais | Vermelho `#B32129`, tons de grafite; Cinzel + EB Garamond (+ Inter na UI) | Identidade da Ludus Actius |
+| Tema só claro | Portal todo escuro (site, login, aluno, treinador), sem alternância | Pedido do Miguel (03/12/2026): a marca é escura; aluno treina em ambiente com pouca luz |
+| Paleta e tipografia institucionais | Vermelho `#C62828` (preenchimento) e `#F36B6F` (texto no escuro), preto e cinzas; Cinzel + EB Garamond (+ Inter na UI) | Identidade da Ludus Actius |
 | Jest com preset Angular | Vitest (padrão atual do Angular CLI) + Testing Library + Playwright | Menos configuração; mantém piso de cobertura e convenções de teste |
 | Orçamento inicial de 6 MB | 500 kB aviso / 1 MB erro, com lazy de Chart.js e ExcelJS | Sem Bootstrap, editor rico nem dependências corporativas; celular em rede de academia |
 | `provideZoneChangeDetection` | Zoneless | Padrão em apps Angular novos; combina com signals |

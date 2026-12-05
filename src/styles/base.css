@@ -43,7 +43,17 @@ p {
 }
 
 a {
-  color: var(--color-brand);
+  color: var(--color-brand-text);
+}
+
+::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+::selection {
+  background: var(--color-brand);
+  color: var(--color-text-on-brand);
 }
 
 img,
@@ -95,8 +105,8 @@ textarea {
   top: calc(-1 * var(--space-16));
   z-index: var(--z-toast);
   padding: var(--space-2) var(--space-4);
-  background: var(--color-bg-surface);
-  color: var(--color-brand);
+  background: var(--color-bg-surface-raised);
+  color: var(--color-text-heading);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
 }

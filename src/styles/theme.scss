@@ -1,6 +1,7 @@
-// Tema Material 3 a partir do vermelho da marca (docs/front/03-design-system.md §5).
-// Paletas geradas por `ng g @angular/material:theme-color` em _theme-colors.scss,
-// com o tom 40 da primária fixado em #B32129. Só tema claro (decisão de dez/2026).
+// Tema Material 3 escuro a partir do vermelho da marca (docs/front/03-design-system.md §5).
+// Paletas geradas por `ng g @angular/material:theme-color` em _theme-colors.scss.
+// O portal todo é escuro (pedido do Miguel em 03/12/2026). No tema escuro o M3 usaria o tom 80
+// da primária (rosado), por isso as cores de sistema são fixadas nos tokens com theme-overrides.
 @use '@angular/material' as mat;
 @use './theme-colors' as colors;
 
@@ -10,13 +11,38 @@ html {
       color: (
         primary: colors.$primary-palette,
         tertiary: colors.$tertiary-palette,
-        theme-type: light,
+        theme-type: dark,
       ),
       typography: (
         plain-family: var(--font-ui),
         brand-family: var(--font-ui),
       ),
       density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: var(--color-brand-text),
+      on-primary: var(--color-text-on-emphasis),
+      primary-container: var(--color-brand),
+      on-primary-container: var(--color-text-on-brand),
+      error: var(--status-danger),
+      background: var(--color-bg-page),
+      on-background: var(--color-text-body),
+      surface: var(--color-bg-page),
+      on-surface: var(--color-text-body),
+      on-surface-variant: var(--color-text-secondary),
+      surface-container-lowest: var(--color-bg-deep),
+      surface-container-low: var(--color-bg-field),
+      surface-container: var(--color-bg-surface),
+      surface-container-high: var(--color-bg-surface-raised),
+      surface-container-highest: var(--color-bg-surface-raised),
+      outline: var(--color-border-strong),
+      outline-variant: var(--color-border-default),
+      inverse-surface: var(--color-bg-emphasis),
+      inverse-on-surface: var(--color-text-on-emphasis),
+      inverse-primary: var(--color-brand),
     )
   );
 }

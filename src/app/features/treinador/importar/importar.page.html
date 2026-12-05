@@ -1,0 +1,393 @@
+<la-page-header titulo="Importar planilha" [subtitulo]="state.aluno()?.nome ?? ''">
+  <a acao mat-button [routerLink]="rotaAlunos">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    Alunos
+  </a>
+</la-page-header>
+
+@if (state.erroAluno(); as erro) {
+  <la-error-retry [erro]="erro" (tentarDeNovo)="onTentarDeNovo()" />
+} @else if (!state.aluno()) {
+  <la-skeleton [quantidade]="3" rotulo="Carregando o aluno…" />
+} @else {
+  @switch (state.etapa()) {
+    @case ('concluida') {
+      @if (state.resultado(); as r) {
+        <la-surface class="concluida" padding="lg">
+          <h2 class="secao-titulo">
+            <mat-icon class="ok" aria-hidden="true">check_circle</mat-icon>
+            Planilha importada
+          </h2>
+          <ul class="lista-resultado">
+            @for (s of r.semanas; track s.numero) {
+              <li>
+                <strong>Semana {{ s.numero }}</strong>
+                {{ s.acao === 'criada' ? 'criada' : 'atualizada' }}: {{ resumoSemana(s) }}.
+                @if (s.publicadaAgora) {
+                  <la-status-chip texto="Publicada agora" tom="sucesso" icone="visibility" />
+                } @else if (s.publicada) {
+                  <la-status-chip texto="Já estava publicada" tom="info" icone="visibility" />
+                } @else {
+                  <la-status-chip texto="Rascunho" tom="neutro" icone="visibility_off" />
+                }
+              </li>
+            }
+          </ul>
+          @if (r.recomendacoesAtualizadas) {
+            <p>Recomendações gerais atualizadas.</p>
+          }
+          @for (a of r.avisos; track $index) {
+            <p class="aviso"><mat-icon aria-hidden="true">warning</mat-icon>{{ a }}</p>
+          }
+          <div class="acoes">
+            <button mat-stroked-button type="button" (click)="state.recomecar()">
+              Importar outra planilha
+            </button>
+            <a mat-flat-button [routerLink]="rotaAlunos">Voltar para alunos</a>
+          </div>
+        </la-surface>
+      }
+    }
+
+    @case ('previa') {
+      <ng-container [ngTemplateOutlet]="previa" />
+    }
+    @case ('aplicando') {
+      <ng-container [ngTemplateOutlet]="previa" />
+    }
+
+    @default {
+      <la-surface padding="lg">
+        <h2 class="secao-titulo">Escolha o arquivo</h2>
+        <p class="ajuda">
+          No Google Sheets do aluno:
+          <strong>Arquivo &gt; Fazer download &gt; Microsoft Excel (.xlsx)</strong>. Nada é gravado
+          antes da sua confirmação na prévia.
+        </p>
+        <input
+          #campoArquivo
+          class="visually-hidden"
+          type="file"
+          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          aria-label="Arquivo da planilha (.xlsx)"
+          (change)="onArquivo($event)"
+        />
+        <div class="acoes inicio">
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="state.etapa() === 'lendo'"
+            (click)="campoArquivo.click()"
+          >
+            <mat-icon aria-hidden="true">upload_file</mat-icon>
+            {{ state.etapa() === 'lendo' ? 'Lendo a planilha…' : 'Escolher arquivo .xlsx' }}
+          </button>
+        </div>
+        @if (state.erroLeitura(); as erro) {
+          <p class="erro" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ erro }}</p>
+        }
+      </la-surface>
+    }
+  }
+}
+
+<ng-template #previa>
+  @if (state.lida(); as lida) {
+    <div class="previa">
+      <la-surface class="arquivo">
+        <div class="arquivo-linha">
+          <mat-icon aria-hidden="true">description</mat-icon>
+          <span class="arquivo-nome">{{ state.arquivoNome() }}</span>
+          <button
+            mat-button
+            type="button"
+            [disabled]="state.etapa() === 'aplicando'"
+            (click)="state.recomecar()"
+          >
+            Trocar arquivo
+          </button>
+        </div>
+        @if (state.nomeNaPlanilha(); as nome) {
+          <p class="aviso" role="status">
+            <mat-icon aria-hidden="true">warning</mat-icon>
+            A planilha é de "{{ nome }}", mas você está importando para {{ state.aluno()?.nome }}.
+            Confira antes de confirmar.
+          </p>
+        }
+        @if (!state.aluno()?.ativo) {
+          <p class="aviso" role="status">
+            <mat-icon aria-hidden="true">person_off</mat-icon>
+            Aluno desativado: as semanas são gravadas, mas não são publicadas.
+          </p>
+        }
+      </la-surface>
+
+      <la-surface>
+        <h2 class="secao-titulo">Ciclo</h2>
+        <label class="rotulo" for="campo-ciclo">Gravar as semanas no ciclo</label>
+        <select
+          id="campo-ciclo"
+          class="campo-ciclo"
+          [value]="cicloSelecionado()"
+          [disabled]="state.etapa() === 'aplicando'"
+          (change)="onCiclo($any($event.target).value)"
+        >
+          @for (c of state.ciclos(); track c.id) {
+            <option [value]="c.id" [selected]="c.id === cicloSelecionado()">
+              {{ rotuloCiclo(c) }}
+            </option>
+          }
+          <option [value]="CICLO_NOVO" [selected]="cicloSelecionado() === CICLO_NOVO">
+            Novo ciclo
+          </option>
+        </select>
+        <p class="ajuda">
+          Semanas com o mesmo número no mesmo ciclo são atualizadas; os registros do aluno nunca são
+          apagados.
+        </p>
+      </la-surface>
+
+      <section aria-labelledby="titulo-semanas">
+        <h2 class="secao-titulo" id="titulo-semanas">Semanas da planilha</h2>
+        <div class="table-wrap">
+          <table class="table" aria-labelledby="titulo-semanas">
+            <thead>
+              <tr>
+                <th scope="col">Importar</th>
+                <th scope="col">Aba</th>
+                <th scope="col">Conteúdo</th>
+                <th scope="col">O que acontece</th>
+                <th scope="col">Publicar para o aluno</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of lida.semanas; track s.numero) {
+                @let e = escolha(s.numero);
+                @let rel = e.importar ? relatorioDa(s.numero) : null;
+                <tr>
+                  <td>
+                    <mat-checkbox
+                      [checked]="e.importar"
+                      [disabled]="state.etapa() === 'aplicando'"
+                      (change)="state.alterarSemana(s.numero, 'importar', $event.checked)"
+                      [aria-label]="'Importar semana ' + s.numero"
+                    />
+                  </td>
+                  <td>
+                    <strong>Semana {{ s.numero }}</strong>
+                    <span class="secundario">{{ s.aba }}</span>
+                  </td>
+                  <td>
+                    @if (s.temConteudo) {
+                      {{ diasDeTreino(s) }} dias, {{ qtdExercicios(s) }} exercícios
+                    } @else {
+                      <span class="secundario">Aba em branco</span>
+                    }
+                  </td>
+                  <td>
+                    @if (!e.importar) {
+                      <span class="secundario">Não será importada</span>
+                    } @else if (state.simulando()) {
+                      <span class="secundario">Calculando…</span>
+                    } @else if (rel) {
+                      <la-status-chip
+                        [texto]="rel.acao === 'criada' ? 'Nova' : 'Atualiza'"
+                        [tom]="rel.acao === 'criada' ? 'sucesso' : 'info'"
+                      />
+                      <span class="resumo">{{ resumoSemana(rel) }}</span>
+                    }
+                  </td>
+                  <td>
+                    @if (rel?.publicada && !rel?.publicadaAgora && e.publicar) {
+                      <span class="secundario">Já publicada</span>
+                    } @else {
+                      <mat-checkbox
+                        [checked]="e.publicar && e.importar && !!state.aluno()?.ativo"
+                        [disabled]="
+                          !e.importar || !state.aluno()?.ativo || state.etapa() === 'aplicando'
+                        "
+                        (change)="state.alterarSemana(s.numero, 'publicar', $event.checked)"
+                        [aria-label]="'Publicar semana ' + s.numero"
+                      />
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="ajuda">
+          Semana não publicada fica como rascunho: só você vê. O aluno sempre abre a semana
+          publicada mais recente.
+        </p>
+      </section>
+
+      @if (lida.recomendacoes) {
+        <la-surface>
+          <mat-checkbox
+            [checked]="state.escolhas()?.atualizarRecomendacoes ?? false"
+            [disabled]="state.etapa() === 'aplicando'"
+            (change)="state.alterarRecomendacoes($event.checked)"
+          >
+            Atualizar as recomendações (aba Informações Relevantes). Valem para todos os alunos.
+          </mat-checkbox>
+        </la-surface>
+      }
+
+      @if (state.erroPrevia(); as erro) {
+        <p class="erro" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          Não deu para calcular a prévia: {{ erro.userMessage }}
+          <button mat-button type="button" (click)="state.simular()">Tentar de novo</button>
+        </p>
+      }
+
+      @if (state.previa(); as p) {
+        @if (p.conflitos.length) {
+          <la-surface class="conflitos">
+            <h2 class="secao-titulo">
+              <mat-icon class="atencao" aria-hidden="true">warning</mat-icon>
+              Exercícios que o aluno já registrou
+            </h2>
+            <ul>
+              @for (c of p.conflitos; track $index) {
+                <li>
+                  Semana {{ c.semana }}, Dia {{ c.dia }}, posição {{ c.posicao }}:
+                  <strong>{{ c.nomePortal }}</strong>
+                  ({{ c.seriesRegistradas }} séries registradas)
+                  @if (c.tipo === 'trocou_exercicio') {
+                    virou <strong>{{ c.nomePlanilha }}</strong> na planilha.
+                  } @else {
+                    não está mais na planilha.
+                  }
+                </li>
+              }
+            </ul>
+            <mat-checkbox
+              [checked]="state.confirmarConflitos()"
+              [disabled]="state.etapa() === 'aplicando'"
+              (change)="state.confirmarConflitos.set($event.checked)"
+            >
+              Entendi. Manter esses exercícios com os registros do aluno no fim do dia.
+            </mat-checkbox>
+          </la-surface>
+        }
+
+        @if (p.divergencias.length) {
+          <details class="detalhe">
+            <summary>
+              {{ p.divergencias.length }}
+              {{ p.divergencias.length === 1 ? 'série diferente' : 'séries diferentes' }} entre o
+              portal e a planilha (vale o portal)
+            </summary>
+            <ul>
+              @for (d of p.divergencias; track $index) {
+                <li>
+                  Semana {{ d.semana }}, Dia {{ d.dia }}, {{ d.exercicio }}, série {{ d.serie }}:
+                  portal {{ d.portal }}, planilha {{ d.planilha }}
+                </li>
+              }
+            </ul>
+          </details>
+        }
+
+        @for (a of p.avisos; track $index) {
+          <p class="aviso"><mat-icon aria-hidden="true">warning</mat-icon>{{ a }}</p>
+        }
+      }
+
+      @if (avisosLeitura().length) {
+        <details class="detalhe">
+          <summary>
+            {{ avisosLeitura().length }}
+            {{ avisosLeitura().length === 1 ? 'aviso' : 'avisos' }} da leitura da planilha
+          </summary>
+          <ul>
+            @for (a of avisosLeitura(); track $index) {
+              <li>
+                <span class="secundario">{{ a.aba }}{{ a.celula ? ', ' + a.celula : '' }}:</span>
+                {{ a.mensagem }}
+              </li>
+            }
+          </ul>
+        </details>
+      }
+
+      @for (s of semanasMarcadas(); track s.numero) {
+        <details class="detalhe semana">
+          <summary>Ver o que foi lido da semana {{ s.numero }}</summary>
+          @if (s.cabecalho.objetivosCiclo) {
+            <p><strong>Objetivos do ciclo:</strong> {{ s.cabecalho.objetivosCiclo }}</p>
+          }
+          @for (d of s.dias; track d.numero) {
+            <h3 class="dia-titulo">{{ tituloDia(d) }}</h3>
+            @if (d.descanso) {
+              <p class="secundario">Descanso</p>
+            } @else {
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Exercício</th>
+                      <th scope="col">Séries × reps</th>
+                      <th scope="col">Peso</th>
+                      <th scope="col">RPE</th>
+                      <th scope="col">Feito (planilha)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (e of d.exercicios; track e.posicao) {
+                      <tr>
+                        <td>{{ e.nome }}</td>
+                        <td>{{ textoSeriesReps(e) }}</td>
+                        <td>{{ textoCarga(e) }}</td>
+                        <td>{{ textoRpe(e) }}</td>
+                        <td>{{ textoSeriesFeitas(e.series) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            @if (d.comentarioTreinador) {
+              <p><strong>Comentário:</strong> {{ d.comentarioTreinador }}</p>
+            }
+            @if (d.feedback?.texto) {
+              <p><strong>Feedback do aluno:</strong> {{ d.feedback?.texto }}</p>
+            }
+          }
+        </details>
+      }
+
+      @if (state.erroAplicar(); as erro) {
+        <p class="erro" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>{{ erro.title }}: {{ erro.userMessage }}
+        </p>
+      }
+
+      <div class="acoes barra">
+        <button
+          mat-button
+          type="button"
+          [disabled]="state.etapa() === 'aplicando'"
+          (click)="state.recomecar()"
+        >
+          Cancelar
+        </button>
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="!state.podeAplicar()"
+          (click)="state.aplicar()"
+        >
+          @if (state.etapa() === 'aplicando') {
+            Importando…
+          } @else {
+            Importar {{ state.qtdEscolhidas() }}
+            {{ state.qtdEscolhidas() === 1 ? 'semana' : 'semanas' }}
+          }
+        </button>
+      </div>
+    </div>
+  }
+</ng-template>

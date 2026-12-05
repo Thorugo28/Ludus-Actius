@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.publicar {
+  margin-left: auto;
+}
+
+.objetivos {
+  margin-top: var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.dias-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.dias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}

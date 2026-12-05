@@ -17,6 +17,18 @@ describe('LogoComponent', () => {
     expect(screen.getByText('Ludus Actius')).toHaveClass('visually-hidden');
     expect(fixture.nativeElement).toHaveClass('sobre-escuro', 'tamanho-sm');
   });
+
+  it('usa o símbolo vetorial da marca conforme o fundo', async () => {
+    const { container, fixture } = await render(LogoComponent);
+    const img = () => container.querySelector('img.capacete');
+    expect(img()).toHaveAttribute('src', 'marca/ludus-simbolo-fundo-escuro.svg');
+    expect(img()).toHaveAttribute('alt', '');
+
+    fixture.componentRef.setInput('fundo', 'claro');
+    fixture.detectChanges();
+    expect(img()).toHaveAttribute('src', 'marca/ludus-simbolo.svg');
+    expect(fixture.nativeElement).not.toHaveClass('sobre-escuro');
+  });
 });
 
 describe('PageHeaderComponent', () => {

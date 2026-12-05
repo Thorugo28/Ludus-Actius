@@ -2,17 +2,33 @@
 <header class="cabecalho">
   <div class="faixa">
     <a class="logo" [routerLink]="rotas.home" aria-label="Ludus Actius, página inicial">
-      <la-logo fundo="escuro" />
+      <la-logo />
     </a>
     <nav class="links" aria-label="Site">
-      <a [routerLink]="rotas.sobre" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+      <a
+        routerLink="/"
+        [fragment]="secoes.sobre"
+        routerLinkActive="ativo"
+        [routerLinkActiveOptions]="ativoNaSecao"
+        ariaCurrentWhenActive="location"
+      >
         Conheça-nos
       </a>
-      <a [routerLink]="rotas.contato" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+      <a
+        routerLink="/"
+        [fragment]="secoes.contato"
+        routerLinkActive="ativo"
+        [routerLinkActiveOptions]="ativoNaSecao"
+        ariaCurrentWhenActive="location"
+      >
         Faça parte
       </a>
     </nav>
-    <a mat-stroked-button class="entrar" [routerLink]="rotas.entrar">Entrar</a>
+    @if (minhaArea(); as area) {
+      <a mat-stroked-button class="entrar" [routerLink]="area.rota">{{ area.rotulo }}</a>
+    } @else {
+      <a mat-stroked-button class="entrar" [routerLink]="rotas.entrar">Entrar</a>
+    }
   </div>
 </header>
 

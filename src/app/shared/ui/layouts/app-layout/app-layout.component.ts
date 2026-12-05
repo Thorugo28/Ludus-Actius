@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthFacade } from '@core/auth/auth.facade';
 import { PageTitleStrategy } from '@core/routing/page-title.strategy';
 import { ROTAS } from '@core/routing/route-paths';
@@ -25,6 +25,7 @@ export const NAV_ALUNO: readonly NavItem[] = [
   selector: 'la-app-layout',
   imports: [
     RouterOutlet,
+    RouterLink,
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
@@ -43,6 +44,7 @@ export class AppLayoutComponent {
   protected readonly perfil = this.auth.perfil;
   protected readonly iniciais = this.auth.iniciais;
   protected readonly itens = NAV_ALUNO;
+  protected readonly rotas = ROTAS;
 
   protected async onSair(): Promise<void> {
     await this.auth.sair();

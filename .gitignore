@@ -48,3 +48,13 @@ Thumbs.db
 /playwright-report
 /blob-report
 /playwright/.cache
+
+# Cloudflare / Wrangler
+/.wrangler
+.dev.vars
+.dev.vars.*
+
+# Variáveis de ambiente e segredos locais
+.env
+.env.*
+!.env.example

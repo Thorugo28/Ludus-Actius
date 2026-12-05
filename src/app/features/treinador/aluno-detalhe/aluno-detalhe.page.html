@@ -1,0 +1,236 @@
+@if (state.erro(); as erro) {
+  <la-page-header titulo="Aluno" />
+  <la-error-retry [erro]="erro" (tentarDeNovo)="recarregar()" />
+} @else if (state.dados(); as d) {
+  <la-page-header
+    [titulo]="d.aluno.nome"
+    [subtitulo]="d.aluno.email + (d.aluno.categoria ? ' · ' + d.aluno.categoria : '')"
+  >
+    <div acao class="acoes">
+      <a mat-stroked-button [routerLink]="rotas.evolucao(d.aluno.id)">
+        <mat-icon aria-hidden="true">trending_up</mat-icon>
+        Evolução e histórico
+      </a>
+      <a mat-stroked-button [routerLink]="rotas.exportar" [queryParams]="{ aluno: d.aluno.id }">
+        <mat-icon aria-hidden="true">download</mat-icon>
+        Exportar
+      </a>
+      <a mat-flat-button [routerLink]="rotas.importar(d.aluno.id)">
+        <mat-icon aria-hidden="true">upload_file</mat-icon>
+        Importar planilha
+      </a>
+    </div>
+  </la-page-header>
+
+  <div class="grade">
+    <la-surface class="cartao">
+      <h2 class="secao-titulo">Situação</h2>
+      <la-situacao-chip [situacao]="situacaoDo(d.aluno)" />
+      @switch (situacaoDo(d.aluno)) {
+        @case ('pendente') {
+          <p class="secundario">
+            Ainda não entrou. O acesso libera no primeiro login com o Google em
+            <strong>{{ d.aluno.email }}</strong>.
+          </p>
+          <button mat-stroked-button type="button" (click)="copiarConvite(d.aluno)">
+            <mat-icon aria-hidden="true">content_copy</mat-icon>
+            Copiar mensagem de convite
+          </button>
+        }
+        @case ('desativado') {
+          <p class="secundario">
+            Desativado{{ d.aluno.desativadoEm ? ' em ' + dataCurta(d.aluno.desativadoEm) : '' }}. Vê
+            o histórico, mas não recebe semanas novas nem registra.
+          </p>
+        }
+        @default {
+          <p class="secundario">
+            Último treino:
+            {{ d.aluno.ultimoTreino ? dataRelativa(d.aluno.ultimoTreino) : 'nenhum ainda' }}.
+          </p>
+        }
+      }
+      @if (state.erroSituacao(); as e) {
+        <p class="erro" role="alert">{{ e.userMessage }}</p>
+      }
+      <div class="acoes">
+        <button mat-stroked-button type="button" (click)="editar(d.aluno)">
+          <mat-icon aria-hidden="true">edit</mat-icon>
+          Editar dados
+        </button>
+        <button
+          mat-button
+          type="button"
+          [disabled]="state.alterandoSituacao()"
+          (click)="alternarSituacao(d.aluno)"
+        >
+          <mat-icon aria-hidden="true">{{ d.aluno.ativo ? 'block' : 'restart_alt' }}</mat-icon>
+          {{ d.aluno.ativo ? 'Desativar' : 'Reativar' }}
+        </button>
+      </div>
+    </la-surface>
+
+    <la-surface class="cartao">
+      <h2 class="secao-titulo">Dados</h2>
+      <dl class="dados">
+        <dt>Categoria</dt>
+        <dd>{{ d.aluno.categoria ?? '—' }}</dd>
+        <dt>Peso corporal</dt>
+        <dd>{{ d.aluno.pesoCorporal === null ? '—' : kg(d.aluno.pesoCorporal) + ' kg' }}</dd>
+        <dt>Cadastro</dt>
+        <dd>{{ d.aluno.criadoEm ? dataCurta(d.aluno.criadoEm) : '—' }}</dd>
+      </dl>
+      @if (d.aluno.observacoes) {
+        <p class="observacoes">{{ d.aluno.observacoes }}</p>
+      }
+    </la-surface>
+
+    <la-surface class="cartao">
+      <h2 class="secao-titulo">E1RM atual</h2>
+      <dl class="dados">
+        @for (l of levantamentos; track l.chave) {
+          <dt>{{ l.nome }}</dt>
+          <dd>
+            @if (marca(l.chave); as m) {
+              <strong>{{ kg(e1rm(m)) }} kg</strong>
+              @if (m.reps > 1) {
+                <span class="secundario">({{ kg(m.cargaKg) }}×{{ m.reps }})</span>
+              }
+              <span class="secundario">· {{ dataCurta(m.data) }}</span>
+            } @else {
+              —
+            }
+          </dd>
+        }
+      </dl>
+      <div class="acoes">
+        <a mat-button [routerLink]="rotas.evolucao(d.aluno.id)">
+          <mat-icon aria-hidden="true">edit_note</mat-icon>
+          Informar E1RM
+        </a>
+      </div>
+    </la-surface>
+  </div>
+
+  @if (d.aluno.ativo && (d.aluno.ultimoIncomodo || d.aluno.semanasSemFeedback > 0)) {
+    <div class="alertas" role="status">
+      @if (d.aluno.ultimoIncomodo) {
+        <la-status-chip
+          [texto]="'Relatou incômodo ' + dataRelativa(d.aluno.ultimoIncomodo)"
+          tom="perigo"
+          icone="healing"
+        />
+      }
+      @if (d.aluno.semanasSemFeedback > 0) {
+        <la-status-chip
+          [texto]="
+            d.aluno.semanasSemFeedback === 1
+              ? '1 semana sem feedback'
+              : d.aluno.semanasSemFeedback + ' semanas sem feedback'
+          "
+          tom="aviso"
+          icone="chat_error"
+        />
+      }
+    </div>
+  }
+
+  <section class="secao" aria-labelledby="titulo-semanas">
+    <h2 class="secao-titulo" id="titulo-semanas">Ciclos e semanas</h2>
+    @for (c of d.ciclos; track c.id) {
+      <la-surface padding="none" class="ciclo">
+        <header class="ciclo-cabecalho">
+          <div>
+            <h3 class="ciclo-titulo">{{ tituloCiclo(c) }}</h3>
+            @if (c.objetivos) {
+              <p class="secundario">{{ c.objetivos }}</p>
+            }
+          </div>
+          @if (c.id && c.semanas.length) {
+            <a
+              mat-button
+              [routerLink]="rotas.exportar"
+              [queryParams]="linkExportar(d.aluno.id, c.id)"
+            >
+              <mat-icon aria-hidden="true">download</mat-icon>
+              Exportar ciclo
+            </a>
+          }
+        </header>
+        @if (c.semanas.length === 0) {
+          <p class="secundario vazio">Nenhuma semana neste ciclo.</p>
+        } @else {
+          <ul class="semanas" [attr.aria-label]="tituloCiclo(c)">
+            @for (s of c.semanas; track s.id) {
+              <li>
+                <a class="semana" [routerLink]="rotas.semana(d.aluno.id, s.id)">
+                  <span class="semana-nome">Semana {{ s.numero }}</span>
+                  <span class="chips">
+                    @if (s.publicadaEm) {
+                      <la-status-chip
+                        [texto]="'Publicada ' + dataCurta(s.publicadaEm)"
+                        tom="sucesso"
+                        icone="visibility"
+                      />
+                    } @else {
+                      <la-status-chip texto="Rascunho" icone="visibility_off" />
+                    }
+                    @if (s.incomodo) {
+                      <la-status-chip texto="Incômodo" tom="perigo" icone="healing" />
+                    }
+                  </span>
+                  <span class="secundario">
+                    {{ s.diasComRegistro }}/{{ s.diasDeTreino }} dias com registro ·
+                    {{ s.feedbacks }} {{ s.feedbacks === 1 ? 'feedback' : 'feedbacks' }}
+                  </span>
+                  <mat-icon class="seta" aria-hidden="true">chevron_right</mat-icon>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </la-surface>
+    } @empty {
+      <la-surface>
+        <p>Nenhuma semana ainda. Importe a planilha do aluno para começar.</p>
+        <div class="acoes">
+          <a mat-flat-button [routerLink]="rotas.importar(d.aluno.id)">Importar planilha</a>
+        </div>
+      </la-surface>
+    }
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-feedbacks">
+    <h2 class="secao-titulo" id="titulo-feedbacks">Últimos feedbacks</h2>
+    @for (f of d.feedbacks; track f.semanaId + '-' + f.diaNumero) {
+      <la-surface class="feedback">
+        <div class="feedback-topo">
+          <a [routerLink]="rotas.semana(d.aluno.id, f.semanaId)">
+            Semana {{ f.semanaNumero }} · Dia {{ f.diaNumero }}
+          </a>
+          @if (f.feedback.enviadoEm) {
+            <span class="secundario">{{ dataRelativa(f.feedback.enviadoEm) }}</span>
+          }
+        </div>
+        <p class="notas">
+          Satisfação {{ f.feedback.satisfacao ?? '—' }}/5 · Dificuldade
+          {{ f.feedback.dificuldade ?? '—' }}/5
+          @if (f.feedback.incomodo) {
+            <la-status-chip texto="Incômodo" tom="perigo" icone="healing" />
+          }
+          @if (f.feedback.ritmoOk === false) {
+            <la-status-chip texto="Ritmo não encaixa" tom="aviso" />
+          }
+        </p>
+        @if (f.feedback.texto) {
+          <p class="texto">“{{ f.feedback.texto }}”</p>
+        }
+      </la-surface>
+    } @empty {
+      <p class="secundario">Nenhum feedback ainda.</p>
+    }
+  </section>
+} @else {
+  <la-page-header titulo="Aluno" />
+  <la-skeleton [quantidade]="4" rotulo="Carregando o aluno…" />
+}

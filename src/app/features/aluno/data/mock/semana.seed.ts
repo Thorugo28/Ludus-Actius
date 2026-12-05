@@ -6,10 +6,10 @@ import {
 } from '@shared/types/treino';
 
 /**
- * Dados falsos da etapa 2 (nenhum dado real de aluno). Cobrem os casos da planilha v2:
+ * Dados falsos do modo demonstração (nenhum dado real de aluno). Cobrem os casos da planilha v2:
  * só RPE, RPE + peso, só peso, "PC", "ktb amarelo", faixa "6 a 10", tempo "15seg",
  * exercício só com nome ("Cardio"), dia de descanso e 8 séries.
- * Na etapa 3 este arquivo sai e os repositórios passam a ler do Supabase.
+ * A mesma semana existe em SQL para o Supabase: supabase/dev/semana-de-exemplo.sql.
  */
 
 type Prescricao = Partial<ExercicioPrescrito> & Pick<ExercicioPrescrito, 'id' | 'nome'>;

@@ -2,7 +2,7 @@
   display: block;
   height: 100%;
   overflow-y: auto;
-  background: var(--color-bg-inverse);
+  background: var(--color-bg-page);
 }
 
 .tela {
@@ -19,13 +19,15 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-8) var(--space-6);
-  background: var(--color-bg-surface);
+  background: var(--color-bg-band);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-top: var(--border-width-thick) solid var(--color-brand);
   border-radius: var(--radius-lg);
   text-align: center;
 }
 
 .logo {
-  --logo-helmet-md: var(--space-16);
+  --logo-helmet-md: var(--logo-helmet-lg);
 }
 
 .titulo {
@@ -43,6 +45,15 @@
 .google {
   width: 100%;
   min-height: var(--space-12);
+}
+
+/* base.css deixa svg como bloco; aqui o ícone fica na mesma linha do texto. */
+.google-icone {
+  display: inline-block;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  margin-right: var(--space-2);
+  vertical-align: middle;
 }
 
 .nota {
@@ -68,4 +79,13 @@
 .linha button {
   flex: 1;
   min-height: var(--touch-target);
+}
+
+.erro {
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+  font-size: var(--font-sm);
 }

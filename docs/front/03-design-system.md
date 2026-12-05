@@ -20,24 +20,30 @@ Fonte única dos tokens: `src/styles/tokens.css`. Tema Material 3: `src/styles/t
 
 ### 2.1 Marca
 
+O portal é **todo escuro** (site, login, aluno e treinador), pedido do Miguel em 03/12/2026 a partir da POC. A paleta fica só em vermelho, cinza, preto e branco; o vermelho pode mudar de tom, mas sempre vermelho verdadeiro/escuro, nunca vinho. Valores iguais aos da POC (`C:\Projetos\Ludus Actius\poc\index.html`). Contrastes medidos (WCAG 2.1).
+
 | Token | Hex | Uso |
 | --- | --- | --- |
-| `--la-red-500` | `#B32129` | Âncora da marca: botão primário, aba ativa, destaque, links em fundo claro (contraste 6,6:1 no branco) |
-| `--la-red-600` | `#8F1A21` | Hover/pressionado do primário (9:1 no branco) |
-| `--la-red-300` | `#EF5A5F` | Vermelho para texto/ícone **sobre fundo escuro** (5:1 no `#1E1E20`). O `#B32129` no escuro dá só 2,5:1: use apenas em áreas grandes e decorativas |
-| `--la-red-50` | `#FBECEC` | Fundo de item selecionado, realce suave |
-| `--la-ink-950` | `#1E1E20` | Fundo escuro da marca (site, cabeçalho do app) |
-| `--la-ink-900` | `#2E2E30` | Superfície sobre fundo escuro |
-| `--la-gray-700` | `#464646` | Texto forte em fundo claro |
-| `--la-gray-500` | `#656665` | Texto secundário em fundo claro (5,8:1) |
-| `--la-gray-200` | `#D9D9D9` | Bordas, divisores; texto em fundo escuro (11,8:1) |
-| `--la-white` | `#FFFFFF` | |
+| `--la-red-500` | `#C62828` | Âncora da marca: **preenchimentos** (botão primário, avatar, opção marcada), filetes e bordas de destaque, faixas. Texto branco em cima: 5,6:1 |
+| `--la-red-600` | `#A32326` | Hover/pressionado do primário (texto branco 7,4:1) |
+| `--la-red-300` | `#F36B6F` | Vermelho para **texto, link, ícone e foco** sobre fundo escuro: 6,2:1 no fundo, 5,1:1 no cartão. Evitar sobre `--la-gray-800` (4,47:1) |
+| `--la-gray-1000` | `#0E0E10` | Barras: cabeçalho do app/painel, barra inferior, menu lateral |
+| `--la-gray-950` | `#161618` | Fundo da página (preto da marca) |
+| `--la-gray-925` | `#1B1B1E` | Campos (input, textarea, opções do feedback) |
+| `--la-gray-900` | `#202023` | Faixa cinza alternada do site, cartão do login, hover |
+| `--la-gray-850` | `#27272B` | Cartões (`la-surface`, cartão do dia) |
+| `--la-gray-800` | `#303035` | Superfície elevada: menu, diálogo, toast |
+| `--la-gray-825` / `-750` / `-650` | `#2E2E33` / `#3A3A40` / `#55555B` | Borda suave / borda / borda forte (botão contornado) |
+| `--la-gray-400` | `#A3A3A9` | Texto secundário (5,9:1 no cartão, 7,7:1 nas barras) |
+| `--la-gray-200` | `#CFCFD3` | Texto de apoio, parágrafo de destaque (9,6:1 no cartão) |
+| `--la-gray-50` | `#F2F2F2` | Texto principal e títulos (16,1:1 no fundo, 13,3:1 no cartão) |
+| `--la-gray-0` | `#FFFFFF` | Texto sobre o vermelho |
 
 Gradiente de assinatura (faixas diagonais do banner): `--la-stripes: repeating-linear-gradient(135deg, var(--la-red-500) 0 12px, transparent 12px 28px)`. Uso decorativo, nunca atrás de texto.
 
 ### 2.2 Escala completa
 
-`tokens.css` define as rampas `--la-red-50…950` e `--la-gray-50…950` (11 passos cada), geradas a partir das âncoras acima e conferidas com verificador de contraste. Os passos intermediários são propostos na criação do projeto.
+`tokens.css` define a rampa vermelha `--la-red-100…900` e a de cinzas `--la-gray-0…1000` (do branco ao preto), com os passos da tabela acima. Passos novos só entram conferidos com verificador de contraste.
 
 ### 2.3 Semânticas de status
 
@@ -53,19 +59,40 @@ Todo status vem com ícone e texto, nunca só cor.
 ### 2.4 Papéis semânticos (o que os componentes usam)
 
 ```css
---color-bg-page; --color-bg-surface; --color-bg-muted; --color-bg-inverse;
---color-text-heading; --color-text-body; --color-text-secondary; --color-text-on-brand;
---color-border-subtle; --color-border-default; --color-focus-ring;
---color-brand; --color-brand-hover; --color-brand-on-dark;
+/* fundos */
+--color-bg-page; --color-bg-band; --color-bg-deep; --color-bg-surface; --color-bg-surface-raised;
+--color-bg-field; --color-bg-muted; --color-bg-selected; --color-bg-emphasis;
+/* texto */
+--color-text-heading; --color-text-body; --color-text-subtle; --color-text-secondary;
+--color-text-on-brand; --color-text-on-emphasis;
+/* bordas e foco */
+--color-border-subtle; --color-border-default; --color-border-strong; --color-focus-ring;
+/* marca */
+--color-brand; --color-brand-hover; --color-brand-text; --color-scrim;
 ```
 
-Componentes consomem **só** os papéis semânticos, nunca a rampa direto. Assim o modo escuro é só redefinir os papéis.
+| Papel | Onde |
+| --- | --- |
+| `bg-page` | Fundo do site, do login e da área de conteúdo do app/painel |
+| `bg-band` | Faixas alternadas do site, rodapé, cartão do login, hover do menu lateral |
+| `bg-deep` | Cabeçalho do app e do painel, barra inferior/trilho, menu lateral, barra fixa do treino |
+| `bg-surface` / `bg-surface-raised` | Cartões / menus, diálogos e toast |
+| `bg-field` | Inputs, textarea, opções de resposta |
+| `bg-emphasis` + `text-on-emphasis` | Selo claro (RPE) |
+| `brand` | Só **preenchimento**, filete e borda. Nunca texto pequeno |
+| `brand-text` | Texto, link, ícone e item ativo em vermelho |
 
-### 2.5 Claro e escuro
+Componentes consomem **só** os papéis semânticos, nunca a rampa direto.
 
-**Decisão de dez/2026: só tema claro**, no site e no app. O preto da marca (`--color-bg-inverse`) aparece em blocos: cabeçalhos, hero e rodapé do site, cabeçalho do app e navegação do painel. Sobre esses blocos, links e ícones de marca usam `--color-brand-on-dark` (`--la-red-300`).
+### 2.5 Tema escuro
 
-Os componentes continuam consumindo só os papéis semânticos, então um modo escuro futuro é só redefinir os papéis e gerar o esquema escuro do Material.
+**Decisão de 03/12/2026 (Miguel): o portal inteiro é escuro**, substituindo a decisão anterior de "só tema claro". Não há alternância claro/escuro: `color-scheme: dark` fixo em `tokens.css` e `index.html`. Os blocos "inverse" do tema claro deixaram de existir: o que era `--color-bg-inverse` virou `--color-bg-deep` (barras) ou `--color-bg-page` (cabeçalho e hero do site).
+
+Regras práticas:
+
+- Vermelho como cor de texto é sempre `--color-brand-text`; o `--color-brand` (`#C62828`) dá só 3,1:1 no fundo e fica para áreas preenchidas.
+- Elevação por cor de superfície (`page` → `surface` → `surface-raised`) e borda; sombra quase não aparece no escuro.
+- Status usam os tons claros (`--status-*`) com fundo translúcido (`--status-*-bg`); preenchimento verde com texto branco é `--status-success-fill`.
 
 ---
 
@@ -103,15 +130,16 @@ O painel do treinador (desktop) pode usar `--font-sm` em tabelas densas; o app d
 - **Espaço:** escala de 4 px (`--space-0-5` 2 px … `--space-20` 80 px), igual em todo o projeto. Margens, paddings e gaps só com esses tokens.
 - **Raio:** `--radius-sm` 4 · `--radius-md` 6 · `--radius-lg` 8 (padrão de cartão/diálogo) · `--radius-xl` 12 · `--radius-full`.
   A marca é angulosa (capacete, setas, faixas): manter raios pequenos; nada de cartões muito arredondados.
-- **Sombra:** 5 níveis neutros (`--shadow-xs…xl`). No escuro, elevação por cor de superfície (`--la-ink-900`) e borda, não sombra.
+- **Sombra:** 5 níveis em preto (`--shadow-xs…xl`), discretos no fundo escuro. A elevação vem da cor de superfície (`--color-bg-surface` → `--color-bg-surface-raised`) e da borda.
 
 ---
 
 ## 5. Material 3
 
-- Semente primária `#B32129` (tom 40 fixado), secundária cinza neutro `#656665`, terciária neutra escura.
-- Overrides em `material-overrides.scss`: botão preenchido = `--color-brand`; botão de contorno/texto = `--color-brand` (ou `--color-brand-on-dark` no escuro); toggle selecionado = marca; paginador e expansion panel na cor de superfície.
-- `MAT_FORM_FIELD_DEFAULT_OPTIONS`: `appearance: 'outline'`, `subscriptSizing: 'dynamic'`.
+- Paletas geradas com semente `#B32129` (tom 40 fixado), secundária cinza neutro `#656665`, terciária neutra escura; `theme-type: dark`.
+- No escuro o M3 usaria o tom 80 da primária (rosado). Por isso `theme.scss` fixa as cores de sistema nos tokens com `mat.theme-overrides`: `primary` = `--color-brand-text`, superfícies = `--color-bg-*`, `outline` = `--color-border-strong`, `error` = `--status-danger`.
+- Overrides em `material-overrides.scss`: botão preenchido = `--color-brand` com texto branco; botão de contorno = texto `--color-text-heading` e borda `--color-border-strong`; botão de texto = `--color-brand-text`; menu, diálogo e toast em `--color-bg-surface-raised`.
+- `MAT_FORM_FIELD_DEFAULT_OPTIONS`: `appearance: 'outline'`, `subscriptSizing: 'dynamic'`, entregue por `CAMPOS_PADRAO` (`core/config/campos-padrao.ts`) nos `providers` de quem usa `mat-form-field` (fora do `app.config` para não inchar o bundle inicial). Campos nativos simples (busca, select de filtro, textarea) usam a classe `.campo` de `features/treinador/shared/painel.css`.
 - Sem Bootstrap. Grid e flex com CSS nativo e tokens.
 
 ---
@@ -129,9 +157,11 @@ html, body (height: 100%)
 
 | Layout | Onde | Estrutura |
 | --- | --- | --- |
-| `la-site-layout` | Site público | Cabeçalho escuro com logo e "Entrar"; conteúdo; rodapé com contato |
+| `la-site-layout` | Site público | Cabeçalho no fundo da página com logo e "Entrar" ("Minha área"/"Painel" se logado); conteúdo em faixas preto/cinza; rodapé cinza |
 | `la-app-layout` | Aluno | Cabeçalho compacto (logo-símbolo, título da tela, avatar); **barra inferior** com Início · Histórico · Evolução · Informações; no desktop vira trilho lateral |
-| `la-painel-layout` | Treinador | Cabeçalho escuro; **navegação lateral** recolhível (expandida ≈ 256 px, recolhida ≈ 64 px) com Alunos · Importar · Exportar; breadcrumb; no celular vira menu em gaveta |
+| `la-painel-layout` | Treinador | Cabeçalho e menu lateral em `--color-bg-deep`; **navegação lateral** recolhível (expandida ≈ 256 px, recolhida ≈ 64 px) com Alunos · Importar · Exportar; breadcrumb; no celular vira menu em gaveta |
+
+A logo do cabeçalho leva sempre ao site (`/`), inclusive logado; no site, logado, o botão "Entrar" vira "Minha área" (aluno) ou "Painel" (treinador).
 
 - `min-height: 0` no item flex é o que faz a rolagem interna funcionar; não remover.
 - Use `100dvh`, não `100vh` (barra do navegador no celular).
@@ -145,6 +175,7 @@ html, body (height: 100%)
 
 | Componente | Função |
 | --- | --- |
+| `la-logo` | Capacete vetorial (`public/marca/`) + "LUDUS ACTIUS / MMXIV". Inputs: `fundo` (`escuro` padrão, `claro` para impressão/exportação), `tamanho` (`sm`, `md`), `mostrarNome` |
 | `la-surface` | Cartão base: fundo, borda, raio, sombra, padding. **Nunca** define largura, margem ou posição. Inputs: `elevation` (`none…xl`), `padding` |
 | `la-page-header` | Título (Cinzel), subtítulo, ação à direita; variante com faixas diagonais da marca |
 | `la-details-field` / `la-details-section` | Par rótulo-valor somente leitura e agrupamento com título |
@@ -180,7 +211,7 @@ html, body (height: 100%)
 
 ### 7.4 Overlays
 
-- `ModalService`: tamanhos `sm` 320 · `md` 500 · `lg` 800 · `fullscreen`; no celular, `md`+ abre como bottom sheet ou tela cheia.
+- `ModalService`: tamanhos `sm` 420 (confirmações e mensagens) · `md` 500 · `lg` 800 · `fullscreen`; no celular, `md`+ abre como bottom sheet ou tela cheia.
 - Diálogos prontos: `abrirErro(msg, titulo)`, `abrirSucesso(msg, titulo)`, `confirmar({ titulo, pergunta, tipo: 'perigo' | 'padrao' }) → Promise<boolean>`.
 - Toast (snackbar) para confirmações leves ("Feedback enviado").
 - Spinner global só em operação bloqueante (aplicar importação); o resto usa skeleton ou estado inline.

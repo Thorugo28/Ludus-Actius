@@ -6,7 +6,7 @@ import { Papel } from './auth.types';
 
 /**
  * Guards são conveniência de navegação, NÃO proteção (CLAUDE.md, regra 9).
- * A segurança mora no banco (RLS), a partir da etapa 3.
+ * A segurança mora no banco (RLS: supabase/migrations/*_rls.sql).
  */
 
 /** Área inicial de cada papel. */
@@ -14,11 +14,16 @@ export function areaDoPapel(papel: Papel): string {
   return papel === 'treinador' ? ROTAS.painel.alunos : ROTAS.app.inicio;
 }
 
-/** Exige sessão; sem sessão vai para /entrar?volta=<url pedida>. */
+/**
+ * Exige sessão com papel. Logado sem convite vai para /acesso-negado;
+ * sem sessão vai para /entrar?volta=<url pedida>.
+ */
 export const authGuard: CanActivateFn = (_rota, estado): boolean | UrlTree => {
   const auth = inject(AuthFacade);
   if (auth.autenticado()) return true;
-  return inject(Router).createUrlTree([ROTAS.entrar], {
+  const router = inject(Router);
+  if (auth.semAcesso()) return router.parseUrl(ROTAS.acessoNegado);
+  return router.createUrlTree([ROTAS.entrar], {
     queryParams: { [PARAM_VOLTA]: estado.url },
   });
 };

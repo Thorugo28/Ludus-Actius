@@ -1,6 +1,8 @@
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <header class="cabecalho">
-  <la-logo class="logo" fundo="escuro" tamanho="sm" [mostrarNome]="false" />
+  <a class="logo" [routerLink]="rotas.home" aria-label="Ludus Actius, página inicial do site">
+    <la-logo tamanho="sm" [mostrarNome]="false" />
+  </a>
   <h1 class="titulo">{{ titulo() }}</h1>
   <button
     type="button"

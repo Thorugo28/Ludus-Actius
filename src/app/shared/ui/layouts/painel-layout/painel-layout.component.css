@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--color-bg-muted);
+  background: var(--color-bg-page);
 }
 
 .cabecalho {
@@ -12,20 +12,16 @@
   gap: var(--space-2);
   min-height: var(--space-16);
   padding: env(safe-area-inset-top, 0) var(--space-3) 0 var(--space-2);
-  background: var(--color-bg-inverse);
-  color: var(--color-text-on-inverse);
-  border-bottom: var(--border-width-thin) solid var(--color-border-on-inverse);
+  background: var(--color-bg-deep);
+  color: var(--color-text-heading);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
   z-index: var(--z-header);
 }
 
 .menu,
 .sair {
-  --mat-icon-button-icon-color: var(--color-text-on-inverse);
-  --mat-button-text-label-text-color: var(--color-text-on-inverse-muted);
-}
-
-.cabecalho :focus-visible {
-  outline-color: var(--color-focus-ring-on-inverse);
+  --mat-icon-button-icon-color: var(--color-text-heading);
+  --mat-button-text-label-text-color: var(--color-text-subtle);
 }
 
 .logo {
@@ -36,7 +32,7 @@
 
 .usuario {
   display: none;
-  color: var(--color-text-on-inverse-muted);
+  color: var(--color-text-subtle);
   font-size: var(--font-sm);
 }
 
@@ -51,7 +47,8 @@
   flex-shrink: 0;
   width: var(--sidenav-width);
   overflow-y: auto;
-  background: var(--color-bg-inverse);
+  background: var(--color-bg-deep);
+  border-right: var(--border-width-thin) solid var(--color-border-subtle);
   transition: width var(--duration-normal) var(--easing-standard);
 }
 

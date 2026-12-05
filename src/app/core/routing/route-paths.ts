@@ -1,6 +1,7 @@
 /** Caminhos de rota em um só lugar (01-arquitetura §6). Use em links e redirecionamentos. */
 export const ROTAS = {
   home: '/',
+  /** Endereços antigos: redirecionam para a seção da home (SECOES_SITE). */
   sobre: '/sobre',
   contato: '/contato',
   entrar: '/entrar',
@@ -20,8 +21,16 @@ export const ROTAS = {
     semana: (alunoId: string, semanaId: string) =>
       `/painel/alunos/${encodeURIComponent(alunoId)}/semanas/${encodeURIComponent(semanaId)}`,
     importar: (alunoId: string) => `/painel/alunos/${encodeURIComponent(alunoId)}/importar`,
+    evolucao: (alunoId: string) => `/painel/alunos/${encodeURIComponent(alunoId)}/evolucao`,
+    exercicios: '/painel/exercicios',
     exportar: '/painel/exportar',
   },
+} as const;
+
+/** Seções da home (o site público é uma página só). Use com `routerLink="/"` + `fragment`. */
+export const SECOES_SITE = {
+  sobre: 'sobre',
+  contato: 'contato',
 } as const;
 
 /** Parâmetro de query usado pelo authGuard para voltar à URL pedida depois do login. */

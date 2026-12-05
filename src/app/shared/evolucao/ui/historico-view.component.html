@@ -1,0 +1,132 @@
+<div class="filtros" role="search">
+  <div>
+    <label class="rotulo" [for]="idBase() + '-exercicio'">Exercício</label>
+    <select
+      class="campo"
+      [id]="idBase() + '-exercicio'"
+      (change)="onExercicio($any($event.target).value)"
+    >
+      <option value="" [selected]="!exercicio()">Todos os exercícios</option>
+      @for (g of grupos(); track g.grupo.chave) {
+        <option [value]="g.grupo.chave" [selected]="g.grupo.chave === exercicio()">
+          {{ g.grupo.nome }}
+        </option>
+      }
+    </select>
+  </div>
+  <div>
+    <label class="rotulo" [for]="idBase() + '-periodo'">Período</label>
+    <select
+      class="campo"
+      [id]="idBase() + '-periodo'"
+      (change)="onPeriodo($any($event.target).value)"
+    >
+      @for (p of periodos; track p) {
+        <option [value]="p" [selected]="p === periodo()">{{ rotulosPeriodo[p] }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+@if (exercicio() && !escolhido()) {
+  <la-empty-state
+    titulo="Nada deste exercício no período"
+    mensagem="Escolha outro período ou outro exercício."
+    icone="history"
+  >
+    <button acao mat-stroked-button type="button" (click)="onExercicio('')">
+      Ver todos os exercícios
+    </button>
+  </la-empty-state>
+} @else if (escolhido(); as g) {
+  <la-surface class="resumo">
+    <h2 class="titulo">{{ g.grupo.nome }}</h2>
+    @if (g.nomes.length > 1) {
+      <p class="secundario">Na planilha: {{ g.nomes.join(' · ') }}</p>
+    }
+    <dl class="numeros">
+      <div>
+        <dt>Vezes no período</dt>
+        <dd>{{ resumo().sessoes }}</dd>
+      </div>
+      <div>
+        <dt>Melhor série</dt>
+        <dd>
+          @if (resumo().melhor; as m) {
+            {{ textoSerie(m.serie) }}
+            @if (m.data) {
+              <span class="secundario">· {{ dataCurta(m.data) }}</span>
+            }
+          } @else {
+            —
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Última vez</dt>
+        <dd>
+          @if (resumo().ultima; as u) {
+            {{ dataCurta(u) }}
+          } @else {
+            —
+          }
+        </dd>
+      </div>
+    </dl>
+  </la-surface>
+
+  <ol class="sessoes" [attr.aria-label]="'Histórico de ' + g.grupo.nome">
+    @for (s of sessoes(); track s.r.exercicioId) {
+      <li>
+        <la-surface class="sessao">
+          <div class="sessao-topo">
+            <strong>{{ s.r.data ? dataCurta(s.r.data) : 'Sem data' }}</strong>
+            <span class="secundario">Semana {{ s.r.semanaNumero }} · Dia {{ s.r.diaNumero }}</span>
+          </div>
+          @if (s.prescricao) {
+            <p class="secundario">Prescrito: {{ s.prescricao }}</p>
+          }
+          @if (s.r.nomeOriginal.trim() !== g.grupo.nome) {
+            <p class="secundario">Na planilha: {{ s.r.nomeOriginal.trim() }}</p>
+          }
+          <ul class="series" aria-label="Séries registradas">
+            @for (serie of s.r.series; track serie.numero) {
+              <li [class.destaque]="serie === s.melhor">{{ textoSerie(serie) }}</li>
+            }
+          </ul>
+          @if (s.e1rm; as e) {
+            <p class="estimado">
+              E1RM estimado: <strong>{{ kg(e.e1rmKg) }} kg</strong>
+              <span class="secundario">
+                ({{ textoSerie(e.serie) }} a RPE {{ kg(e.rpe) }}, pela {{ metodo }}; só referência)
+              </span>
+            </p>
+          }
+        </la-surface>
+      </li>
+    }
+  </ol>
+} @else if (grupos().length === 0) {
+  <la-empty-state
+    titulo="Nenhum registro no período"
+    mensagem="As séries registradas no treino aparecem aqui."
+    icone="history"
+  />
+} @else {
+  <ul class="grupos" aria-label="Exercícios com registro">
+    @for (g of grupos(); track g.grupo.chave) {
+      <li>
+        <button type="button" class="grupo" (click)="onExercicio(g.grupo.chave)">
+          <span class="grupo-nome">{{ g.grupo.nome }}</span>
+          <span class="secundario">
+            {{ g.sessoes }} {{ g.sessoes === 1 ? 'vez' : 'vezes' }}
+            @if (g.ultimaData) {
+              · última em {{ dataCurta(g.ultimaData) }}
+            }
+          </span>
+          <mat-icon class="seta" aria-hidden="true">chevron_right</mat-icon>
+        </button>
+      </li>
+    }
+  </ul>
+}

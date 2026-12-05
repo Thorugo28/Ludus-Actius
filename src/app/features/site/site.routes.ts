@@ -1,6 +1,11 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { SECOES_SITE } from '@core/routing/route-paths';
 
-/** Site público (sem login). Conteúdo definitivo na etapa 7. */
+/**
+ * Site público (sem login). Página única, como a POC aprovada pelo Miguel: /sobre e /contato
+ * continuam valendo e levam à seção da home (#sobre, #contato).
+ */
 export const SITE_ROUTES: Routes = [
   {
     path: '',
@@ -9,16 +14,10 @@ export const SITE_ROUTES: Routes = [
   },
   {
     path: 'sobre',
-    title: 'Conheça-nos',
-    loadComponent: () =>
-      import('@shared/ui/feedbacks/wip/wip.component').then((m) => m.WipComponent),
-    data: { titulo: 'Conheça-nos', descricao: 'Quem somos e como trabalhamos.', etapa: 7 },
+    redirectTo: () => inject(Router).createUrlTree(['/'], { fragment: SECOES_SITE.sobre }),
   },
   {
     path: 'contato',
-    title: 'Faça parte',
-    loadComponent: () =>
-      import('@shared/ui/feedbacks/wip/wip.component').then((m) => m.WipComponent),
-    data: { titulo: 'Faça parte do Ludus!', descricao: 'Contato para novos alunos.', etapa: 7 },
+    redirectTo: () => inject(Router).createUrlTree(['/'], { fragment: SECOES_SITE.contato }),
   },
 ];

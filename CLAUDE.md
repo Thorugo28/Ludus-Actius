@@ -4,9 +4,17 @@ Guia para quem (pessoa ou agente) for trabalhar no front-end do portal da consul
 
 ## Fase atual
 
-**Etapa 2 do roadmap (área do aluno com mock) em código**, liberada pelo Victor em 03/12/2026 depois do retorno do Miguel sobre a POC. Prontos: Início (semana Dia 1…N), Treino do dia (registro por série com autosave e fila de reenvio, "+ série", "não fiz", intervalo), Feedback da sessão e Informações. Os dados vêm de repositórios mock (`features/aluno/data/`, "banco" em `data/mock/` guardado no `localStorage`); na etapa 3 só os repositórios trocam para o Supabase. Histórico e Evolução seguem como `la-wip` (etapa 6).
+**Etapas 3 a 7 do roadmap em código** (Supabase/RLS/login, importador, painel do treinador, histórico/evolução e site público), sem commit. Etapa 3 desde 03/12/2026. Etapa 2 (área do aluno) pronta: Início, Treino do dia (autosave + fila de reenvio), Feedback e Informações.
 
-- Login é **falso** nesta etapa: `AuthFacade` guarda o papel escolhido na tela `/entrar` no `localStorage` (`la.auth.mock`). Na etapa 3 vira Supabase Auth com o mesmo contrato de signals.
+- Banco: migrations em `supabase/migrations/` (tabelas, acesso/convites, RLS), testes de RLS em `supabase/tests/` (pgTAP), seed falso do Supabase local em `supabase/seed.sql` e semana de exemplo em `supabase/dev/`. Passo a passo de configuração: `docs/supabase/passo-a-passo.md`.
+- Login: Google via Supabase Auth (PKCE). `AuthFacade` (contrato de signals) tem duas implementações: `AuthFacadeSupabase` (padrão) e `AuthFacadeDemo` (`environment.demo`). O papel vem da RPC `meu_acesso()`; e-mail sem convite cai em `/acesso-negado`.
+- Dados do aluno: repositórios abstratos com implementação Supabase como padrão; `provideDadosDemo()` troca pelos de mock no modo demonstração (`npm run start:demo`, E2E e testes de tela).
+- Visual: **portal todo escuro** desde 03/12/2026 (pedido do Miguel, igual à POC): fundos preto/cinza, texto branco, vermelho `#C62828` só em preenchimento e `#F36B6F` para texto/ícone. Paleta só vermelho, cinza, preto e branco. Detalhes em `docs/front/03-design-system.md` §2.
+- **Etapa 4 (importador da planilha v2) em código** desde 04/12/2026: parser em `features/planilha/` (ExcelJS carregado sob demanda), RPC `aplicar_importacao` (prévia = simulação desfeita no banco), tela `painel/alunos/:alunoId/importar` e lista mínima de alunos (a gestão completa é da etapa 5). Planilhas de teste ficam em `tmp/planilhas/` (fora do git, dados reais).
+- **Etapa 5 (painel do treinador) em código** desde 04/12/2026: view `alunos_painel` (indicadores da lista, security_invoker), telas Alunos, Aluno, Semana (comentário, ajuste da prescrição, publicar) e Exportar (`exportador-v2` + `escrever-xlsx`, .xlsx gerado no navegador e reimportável). Repositórios `AlunosRepository` e `AcompanhamentoRepository`; mocks em `provideDadosTreinadorDemo()`.
+- **Etapa 6 (histórico e evolução de 1RM) em código** desde 04/12/2026: telas e lógica em `shared/evolucao/` (aluno em `/app/historico` e `/app/evolucao`; painel em `/painel/alunos/:id/evolucao`), E1RM em `shared/utils/e1rm.ts` (tabela de RPE do RTS, provisória até o Miguel passar a dele), E1RM "de cabeça" do treinador em `marcas_1rm` (origem `manual`, vale mais que o estimado), catálogo de exercícios em `/painel/exercicios` (juntar/separar nomes, levantamento base). Nomes juntam sozinhos só por diferença trivial (`shared/utils/nome-exercicio.ts` = `private.nome_normalizado`). Chart.js só no `@defer` do gráfico.
+- **Etapa 7 (site público) em código** desde 04/12/2026: home de página única igual à POC aprovada pelo Miguel (hero, Como funciona, Conheça-nos `#sobre`, Faça parte `#contato`); `/sobre` e `/contato` redirecionam para a seção. Contatos (WhatsApp, Instagram, e-mail) só em `features/site/contato/contato-site.ts` (`null` = "Em breve"). Regra do CREF: nunca citar treinador por nome no site, só "Equipe Ludus" (há teste).
+- **Etapa 8 (deploy) preparada** em 05/12/2026: Cloudflare Workers com static assets (`wrangler.jsonc`, `.node-version`), domínio `ludusactius.com.br`. Passo a passo em `docs/deploy-cloudflare.md`. `environment.prod.ts` ainda sem o Supabase de produção (projeto do Miguel não existe); sem ele o site público abre e só o login falha.
 - **Não fazer commit nem push** sem o Victor pedir.
 
 ## O produto em uma frase
@@ -38,7 +46,7 @@ Portal onde o treinador (Miguel) publica a planilha semanal de cada aluno e o al
 4. **Só os repositórios (`*.repository.ts`) falam com o Supabase.** Componentes nunca importam `@supabase/supabase-js`.
 5. Container (smart) orquestra estado; componente de apresentação (dumb) só recebe `input()` e emite `output()`.
 6. Todo erro passa por `ErrorAdapter.adapt()` e vira `AppError` com mensagem em português para o usuário.
-7. Estilo só com tokens (`var(--…)`). Nada de hex, px avulso ou fonte fora dos tokens no CSS de componente.
+7. Estilo só com tokens (`var(--…)`). Nada de hex, px avulso ou fonte fora dos tokens no CSS de componente. Vermelho em texto é sempre `--color-brand-text`.
 8. Mobile first: as telas do aluno são usadas no celular, durante o treino, com uma mão.
 9. A segurança mora no banco (RLS). Guards de rota são conveniência de navegação, não proteção.
 10. Nunca versionar segredos. No front só entram a URL do projeto Supabase e a chave pública (publishable/anon). A `service_role` nunca chega ao front.
@@ -59,28 +67,34 @@ Portal onde o treinador (Miguel) publica a planilha semanal de cada aluno e o al
 
 | Comando | Uso |
 | --- | --- |
-| `npm start` | Dev server em http://localhost:4200 |
+| `npm start` | Dev server em http://localhost:4200 (Supabase configurado em `environment.ts`) |
+| `npm run start:demo` | Dev server em modo demonstração: login e dados falsos, sem Supabase |
 | `npm run build` | Build de produção (`dist/ludus-actius`) |
 | `npm test` | Testes unitários (Vitest, modo watch) |
 | `npm run test:coverage` | Uma passada com cobertura; falha abaixo de 70% |
 | `npm run e2e` | Playwright (projetos `celular` e `desktop`). Sem os navegadores do Playwright instalados, use o Chrome da máquina: `PW_CHANNEL=chrome npm run e2e` |
 | `npm run lint` | ESLint (regras do harness + fronteiras entre pastas) + Stylelint (tokens no CSS) + Prettier |
 | `npm run format` | Prettier em tudo |
-| `npm run db:types` | `supabase gen types typescript` → `src/app/core/supabase/database.types.ts` (a partir da etapa 3) |
+| `npm run db:types` | `supabase gen types typescript --linked` → `src/app/core/supabase/database.types.ts` |
+| `npm run db:test` | Testes de RLS (pgTAP) no Supabase local (`npx supabase start`, precisa de Docker) |
+| `npx wrangler deploy` | Publica `dist/ludus-actius/browser` na Cloudflare (normalmente quem roda é o build automático do painel) |
+| `npx supabase db push --remote` | Aplica as migrations no projeto linkado (`npx supabase link --project-ref <ref>`) |
 
 ## Onde está cada coisa
 
-- Tokens: `src/styles/tokens.css` (única fonte). Tema Material: `src/styles/theme.scss` + `_theme-colors.scss` (gerado; tom 40 fixado em `#B32129`).
+- Tokens: `src/styles/tokens.css` (única fonte). Tema Material escuro: `src/styles/theme.scss` (cores de sistema fixadas nos tokens) + `_theme-colors.scss` (gerado).
+- Marca: símbolo vetorial em `public/marca/` (usado pelo `la-logo`); favicon e apple-touch-icon em `public/`.
 - Infra: `src/app/core/` (`errors/`, `state/`, `routing/`, `overlay/`, `auth/`, `config/`).
 - Layouts e componentes reaproveitáveis: `src/app/shared/ui/`.
 - Telas: `src/app/features/<feature>/`; cada feature tem seu `*.routes.ts`.
-- Fakes de teste: `src/testing/` (`provideAuthFake()`).
+- Fakes de teste: `src/testing/` (`provideAuthFake()`, `provideSupabaseFake()`).
+- Cliente Supabase: `src/app/core/supabase/` (token `SUPABASE_CLIENT` + tipos gerados).
 - Aliases: `@core/*`, `@shared/*`, `@features/*`, `@env/*`, `@testing/*`.
 
 ## Como trabalhar aqui
 
 - Decisões já tomadas estão na especificação; não reabrir sem motivo novo.
 - Dúvidas para o Miguel ficam na seção "Dúvidas" da especificação, não espalhadas no código.
-- Mudou o modelo de dados? Regenerar os tipos (`npm run db:types`) no mesmo PR.
+- Mudou o modelo de dados? Nova migration (`npx supabase migration new <nome>`), nunca editar uma já aplicada; regenerar os tipos (`npm run db:types`) e ajustar `supabase/tests/` no mesmo PR.
 - Mudou o layout da planilha? Novo importador versionado (`importador-v3`), sem alterar o v2.
 - Pagamentos ficam fora do app.

@@ -32,7 +32,7 @@ const ICONES: Record<MensagemDialogTipo, string> = {
     <mat-dialog-content>
       <p>{{ data.mensagem }}</p>
     </mat-dialog-content>
-    <mat-dialog-actions align="end">
+    <mat-dialog-actions align="end" class="acoes">
       @if (temCancelar) {
         <button mat-button type="button" [mat-dialog-close]="false">
           {{ data.textoCancelar ?? 'Cancelar' }}
@@ -46,8 +46,24 @@ const ICONES: Record<MensagemDialogTipo, string> = {
   styles: `
     .titulo {
       display: flex;
-      align-items: center;
-      gap: var(--space-2);
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding-top: var(--space-6);
+      font-family: var(--font-ui);
+      font-size: var(--font-lg);
+      font-weight: var(--font-weight-semibold);
+      line-height: 1.3;
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--color-text-heading);
+    }
+    /* O ::before do MDC (linha de base) viraria item do flex e empurraria o ícone. */
+    .titulo::before {
+      display: none;
+    }
+    .icone {
+      flex: none;
+      margin-top: var(--space-0-5);
     }
     .icone-erro,
     .icone-perigo {
@@ -58,6 +74,16 @@ const ICONES: Record<MensagemDialogTipo, string> = {
     }
     .icone-confirmacao {
       color: var(--color-text-secondary);
+    }
+    p {
+      margin: 0;
+      color: var(--color-text-body);
+    }
+    .acoes {
+      display: flex;
+      flex-wrap: wrap-reverse;
+      justify-content: flex-end;
+      gap: var(--space-2);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

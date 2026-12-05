@@ -7,8 +7,9 @@ html {
     (
       filled-container-color: var(--color-brand),
       filled-label-text-color: var(--color-text-on-brand),
-      outlined-label-text-color: var(--color-brand),
-      text-label-text-color: var(--color-brand),
+      outlined-label-text-color: var(--color-text-heading),
+      outlined-outline-color: var(--color-border-strong),
+      text-label-text-color: var(--color-brand-text),
       filled-container-shape: var(--radius-md),
       outlined-container-shape: var(--radius-md),
       text-container-shape: var(--radius-md),
@@ -18,14 +19,21 @@ html {
   @include mat.dialog-overrides(
     (
       container-shape: var(--radius-lg),
+      container-color: var(--color-bg-surface-raised),
+    )
+  );
+
+  @include mat.menu-overrides(
+    (
+      container-color: var(--color-bg-surface-raised),
     )
   );
 
   @include mat.snack-bar-overrides(
     (
-      container-color: var(--color-bg-inverse),
-      supporting-text-color: var(--color-text-on-inverse),
-      button-color: var(--color-brand-on-dark),
+      container-color: var(--color-bg-surface-raised),
+      supporting-text-color: var(--color-text-heading),
+      button-color: var(--color-text-heading),
     )
   );
 }

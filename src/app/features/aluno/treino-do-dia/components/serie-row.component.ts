@@ -81,7 +81,7 @@ const STATUS: Readonly<Record<StatusSync, { icone: string; texto: string }>> = {
       padding: 0 var(--space-2);
       border: var(--border-width-thin) solid var(--color-border-default);
       border-radius: var(--radius-md);
-      background: var(--color-bg-surface);
+      background: var(--color-bg-field);
       color: var(--color-text-heading);
       font-weight: var(--font-weight-semibold);
       font-variant-numeric: tabular-nums;
@@ -101,13 +101,13 @@ const STATUS: Readonly<Record<StatusSync, { icone: string; texto: string }>> = {
       padding: 0;
       border: var(--border-width-thin) solid var(--color-border-default);
       border-radius: var(--radius-md);
-      background: var(--color-bg-surface);
-      color: var(--color-border-default);
+      background: var(--color-bg-field);
+      color: var(--color-border-strong);
       cursor: pointer;
     }
     .feita.marcada {
-      background: var(--status-success);
-      border-color: var(--status-success);
+      background: var(--status-success-fill);
+      border-color: var(--status-success-fill);
       color: var(--color-text-on-brand);
     }
     .feita:disabled {

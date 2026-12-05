@@ -19,7 +19,7 @@
   min-height: var(--touch-target);
   padding: 0 var(--space-3);
   border-radius: var(--radius-md);
-  color: var(--color-text-on-inverse-muted);
+  color: var(--color-text-subtle);
   text-decoration: none;
   font-size: var(--font-sm);
   font-weight: var(--font-weight-medium);
@@ -27,18 +27,14 @@
 }
 
 .item:hover {
-  background: var(--color-bg-inverse-raised);
-  color: var(--color-text-on-inverse);
-}
-
-.item:focus-visible {
-  outline-color: var(--color-focus-ring-on-inverse);
+  background: var(--color-bg-band);
+  color: var(--color-text-heading);
 }
 
 .item.ativo {
-  background: var(--color-bg-inverse-raised);
-  color: var(--color-text-on-inverse);
-  box-shadow: inset var(--border-width-thick) 0 0 var(--color-brand-on-dark);
+  background: var(--color-bg-band);
+  color: var(--color-text-heading);
+  box-shadow: inset var(--border-width-thick) 0 0 var(--color-brand-text);
 }
 
 .icone {

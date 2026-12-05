@@ -19,6 +19,26 @@ test.describe('site público', () => {
     await expect(page.locator('footer')).toContainText(/v\d+\.\d+\.\d+/);
   });
 
+  test('home de página única: seções e links do cabeçalho', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Como funciona' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Equipe Ludus' })).toBeVisible();
+    await expect(page.locator('body')).not.toContainText(/Miguel|Guilherme/);
+
+    await page.getByRole('link', { name: 'Quero fazer parte' }).click();
+    await expect(page).toHaveURL(/\/#contato$/);
+    await expect(page.getByRole('heading', { name: 'Faça parte do Ludus!' })).toBeInViewport();
+  });
+
+  test('endereços antigos /sobre e /contato levam à seção da home', async ({ page }) => {
+    await page.goto('/contato');
+    await expect(page).toHaveURL(/\/#contato$/);
+    await expect(page.getByRole('heading', { name: 'Faça parte do Ludus!' })).toBeInViewport();
+    await page.goto('/sobre');
+    await expect(page).toHaveURL(/\/#sobre$/);
+    await expect(page.getByRole('heading', { name: 'Conheça-nos' })).toBeInViewport();
+  });
+
   test('rota inexistente mostra a página de não encontrado', async ({ page }) => {
     await page.goto('/nao-existe');
     await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible();
@@ -110,6 +130,23 @@ test.describe('painel do treinador', () => {
       .click();
     await expect(page).toHaveURL(/\/painel\/exportar$/);
     await expect(page.getByRole('heading', { name: 'Exportar planilha' })).toBeVisible();
+  });
+
+  test('lista → aluno → semana → exportar baixa o .xlsx', async ({ page }) => {
+    await page.goto('/painel/alunos');
+    await page.getByRole('link', { name: 'Aluno Demo' }).click();
+    await expect(page).toHaveURL(/\/painel\/alunos\/aluno-demo$/);
+    await expect(page.getByRole('heading', { name: 'Aluno Demo', level: 1 })).toBeVisible();
+    await page
+      .getByRole('link', { name: /Semana 3/ })
+      .first()
+      .click();
+    await expect(page.getByRole('heading', { name: 'Semana 3', level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: 'Exportar' }).last().click();
+    await expect(page).toHaveURL(/\/painel\/exportar\?aluno=aluno-demo/);
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Baixar \.xlsx \(1 semana\)/ }).click();
+    expect((await download).suggestedFilename()).toMatch(/\.xlsx$/);
   });
 
   test('/painel redireciona para alunos', async ({ page }) => {
