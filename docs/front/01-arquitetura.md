@@ -122,7 +122,7 @@ src/
     │   └── types/
     │
     └── features/
-        ├── site/                   // público: home, sobre, contato (sem login)
+        ├── site/                   // público: home de página única (sem login)
         ├── auth/                   // login, callback do OAuth, acesso-negado
         ├── aluno/
         │   ├── aluno.routes.ts
@@ -270,11 +270,13 @@ Listas e históricos com filtro (lista de alunos, histórico por exercício, evo
 
 - Login só com Google: `signInWithOAuth({ provider: 'google', options: { redirectTo: `${siteUrl}/auth/callback` } })`.
 - `/auth/callback` mostra `la-auth-loading`, deixa o supabase-js trocar o `code` pela sessão e redireciona conforme o papel.
-- `AuthFacade` expõe signals: `sessao`, `perfil`, `papel` (`'treinador' | 'aluno' | null`), `carregando`.
+- `AuthFacade` expõe signals: `sessao`, `perfil`, `papel` (principal: `'treinador' | 'aluno' | null`), `ehTreinador`, `ehAluno`, `ehAdmin`, `carregando`. Uma conta pode ser treinador e aluno: o painel mostra "Minha área" e a área do aluno mostra "Painel do treinador" no menu da conta.
+- Repositórios da área do aluno filtram pelo `perfil().alunoId` (o treinador que também é aluno lê pelo RLS os outros alunos). No painel, `AlunoPainel.podeAlterar` (da view `alunos_painel`) esconde as ações de alteração nos alunos de outro treinador.
 - No primeiro login, o perfil é criado por trigger no banco; o vínculo com `alunos` acontece pelo e-mail cadastrado pelo treinador (ver especificação).
 - Guards funcionais:
   - `authGuard` — exige sessão; senão manda para `/entrar?volta=<url>`.
-  - `papelGuard('treinador')` / `papelGuard('aluno')` — papel errado vai para a área certa.
+  - `papelGuard('treinador')` / `papelGuard('aluno')` — sem o papel da área vai para a área do papel principal.
+  - `adminGuard` — só o treinador mestre abre `/painel/treinadores`.
   - `anonGuard` — usuário logado que abre `/entrar` vai direto para sua área.
 - E-mail sem convite → tela "acesso não liberado" com contato do treinador (sem expor nada do banco).
 
@@ -284,8 +286,8 @@ Listas e históricos com filtro (lista de alunos, histórico por exercício, evo
 
 ```
 ''                         SiteLayout (público, sem login)
- ├─ ''                     Home de página única: #sobre (Conheça-nos), #contato (Faça parte)
- ├─ 'sobre'                → '/#sobre' (endereço antigo)
+ ├─ ''                     Home de página única: hero, Como funciona, #contato (Faça parte)
+ ├─ 'sobre'                → '/' (endereço antigo; o Conheça-nos saiu em 05/12/2026)
  └─ 'contato'              → '/#contato' (endereço antigo)
 'entrar'                   Login (anonGuard)
 'auth/callback'            Retorno do OAuth
@@ -298,12 +300,13 @@ Listas e históricos com filtro (lista de alunos, histórico por exercício, evo
  └─ 'informacoes'          Informações (recomendações, RPE, %, competição)
 'painel'                   PainelLayout (authGuard + papelGuard('treinador'))
  ├─ ''                     → 'alunos'
- ├─ 'alunos'               Lista (?busca=&status=)
+ ├─ 'alunos'               Lista (?busca=&status=&responsavel=)
  ├─ 'alunos/:alunoId'      Aluno
  ├─ 'alunos/:alunoId/semanas/:semanaId'   Semana do aluno
  ├─ 'alunos/:alunoId/evolucao'            Evolução e histórico do aluno (?aba=&levantamento=&periodo=&exercicio=)
  ├─ 'alunos/:alunoId/importar'            Importar planilha
  ├─ 'exercicios'           Catálogo de exercícios (?busca=)
+ ├─ 'treinadores'          Treinadores (adminGuard: só o mestre)
  └─ 'exportar'             Exportar
 '**'                       NotFound
 ```

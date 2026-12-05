@@ -25,13 +25,9 @@ describe('HomePage', () => {
     expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
     expect(screen.getByText(/Resultados constantes e base sólida\./)).toBeInTheDocument();
 
-    const sobre = container.querySelector('#sobre') as HTMLElement;
-    expect(within(sobre).getByRole('heading', { name: 'Conheça-nos' })).toBeInTheDocument();
-    expect(
-      within(sobre)
-        .getAllByRole('heading', { level: 3 })
-        .map((h) => h.textContent),
-    ).toEqual(['Equipe Ludus']);
+    // O Conheça-nos saiu a pedido do Miguel (05/12/2026).
+    expect(container.querySelector('#sobre')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Conheça-nos' })).not.toBeInTheDocument();
 
     const contato = container.querySelector('#contato') as HTMLElement;
     expect(

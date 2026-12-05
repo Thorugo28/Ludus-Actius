@@ -100,3 +100,8 @@ textarea.campo {
   padding: var(--space-2) var(--space-3);
   border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
 }
+
+.comentario-leitura {
+  color: var(--color-text-body);
+  white-space: pre-line;
+}

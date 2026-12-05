@@ -123,30 +123,6 @@
   color: var(--color-text-subtle);
 }
 
-.equipe {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
-  gap: var(--space-5);
-}
-
-.cartao-equipe {
-  background: var(--color-bg-surface);
-  border-left: var(--border-width-thick) solid var(--color-brand);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
-}
-
-.cartao-equipe .passo-titulo {
-  margin-bottom: 0;
-}
-
-.desde {
-  color: var(--color-brand-text);
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--font-sm);
-  margin-block: var(--space-1) var(--space-3);
-}
-
 @media (max-width: 37.4375em) {
   .marca-dagua {
     display: none;

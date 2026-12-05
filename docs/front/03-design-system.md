@@ -101,7 +101,7 @@ Regras práticas:
 | Papel | Fonte | Uso |
 | --- | --- | --- |
 | Display | **Cinzel** (Google Fonts, 600/700) | Logotipo textual, títulos do site, título de página no app (caixa alta, espaçamento +0,04em). Nunca em texto corrido nem em número |
-| Texto do site | **EB Garamond** (400/500/italic) | Parágrafos do site público ("Conheça-nos", "Faça parte") |
+| Texto do site | **EB Garamond** (400/500/italic) | Parágrafos do site público ("Como funciona", "Faça parte") |
 | Interface | **Inter** (400/500/600) ou a pilha do sistema | Tudo no app: rótulos, campos, tabelas, botões. Serifadas em 14–16 px no celular perdem legibilidade, por isso a UI é sem serifa |
 | Números | Fonte de interface com `font-variant-numeric: tabular-nums` | Cargas, reps, RPE, datas em tabelas (colunas alinhadas sem fonte mono) |
 

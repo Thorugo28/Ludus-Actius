@@ -1,6 +1,6 @@
 import { Provider, computed, signal } from '@angular/core';
 import { AuthFacade, PERFIS_MOCK } from '@core/auth/auth.facade';
-import { Papel, Perfil } from '@core/auth/auth.types';
+import { Papel, Perfil, temPapel } from '@core/auth/auth.types';
 
 /** AuthFacade falsa e controlável para testes. */
 export class AuthFacadeFake {
@@ -13,6 +13,9 @@ export class AuthFacadeFake {
   readonly semAcesso = this.semAcessoAtual.asReadonly();
   readonly carregando = signal(false).asReadonly();
   readonly papel = computed<Papel | null>(() => this.perfilAtual()?.papel ?? null);
+  readonly ehTreinador = computed(() => temPapel(this.perfilAtual(), 'treinador'));
+  readonly ehAluno = computed(() => temPapel(this.perfilAtual(), 'aluno'));
+  readonly ehAdmin = computed(() => this.ehTreinador() && !!this.perfilAtual()?.admin);
   readonly autenticado = computed(() => this.perfilAtual() !== null);
   readonly sessao = computed(() => {
     const p = this.perfilAtual();
@@ -37,6 +40,12 @@ export class AuthFacadeFake {
 
   comoPapel(papel: Papel | null): this {
     this.perfilAtual.set(papel ? PERFIS_MOCK[papel] : null);
+    return this;
+  }
+
+  /** Perfil sob medida (ex.: treinador comum, sem ser aluno). */
+  comoPerfil(perfil: Perfil | null): this {
+    this.perfilAtual.set(perfil);
     return this;
   }
 

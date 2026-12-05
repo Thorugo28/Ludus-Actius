@@ -11,11 +11,17 @@ export const EMAIL_REPETIDO = {
 
 export const NAO_ENCONTRADO_ALUNO_PAINEL = {
   title: 'Aluno não encontrado',
-  userMessage: 'Este aluno não existe ou não é seu.',
+  userMessage: 'Este aluno não existe ou você não tem acesso a ele.',
+};
+
+export const RESPONSAVEL_INVALIDO = {
+  title: 'Responsável inválido',
+  userMessage: 'O responsável precisa ser um treinador que já entrou no portal.',
 };
 
 /**
- * Alunos do treinador logado (o RLS só devolve os dele): lista com indicadores
+ * Alunos que o treinador logado vê (todos; altera só os dele, ou todos se for o mestre):
+ * lista com indicadores
  * (view `alunos_painel`), convite, edição e desativação (regras da etapa 3, no banco).
  * No modo demonstração, `provideDadosTreinadorDemo()`.
  */
@@ -33,7 +39,7 @@ export abstract class AlunosRepository {
 type LinhaPainel = Tables<'alunos_painel'>;
 
 const COLUNAS =
-  'id, nome, email_convite, categoria, peso_corporal, observacoes, ativo, vinculado, desativado_em, criado_em, ultimo_treino, semanas_sem_feedback, ultimo_incomodo, ultima_semana_id, ultima_semana_numero';
+  'id, nome, email_convite, categoria, peso_corporal, observacoes, ativo, vinculado, desativado_em, criado_em, ultimo_treino, semanas_sem_feedback, ultimo_incomodo, ultima_semana_id, ultima_semana_numero, treinador_id, treinador_nome, pode_alterar';
 
 export function paraAlunoPainel(l: LinhaPainel): AlunoPainel {
   return {
@@ -54,6 +60,9 @@ export function paraAlunoPainel(l: LinhaPainel): AlunoPainel {
       l.ultima_semana_id && l.ultima_semana_numero !== null
         ? { id: l.ultima_semana_id, numero: l.ultima_semana_numero }
         : null,
+    treinadorId: l.treinador_id ?? '',
+    treinadorNome: l.treinador_nome,
+    podeAlterar: l.pode_alterar ?? false,
   };
 }
 
@@ -66,6 +75,8 @@ export function paraLinhaAluno(d: DadosAluno) {
     categoria: vazio(d.categoria),
     peso_corporal: d.pesoCorporal,
     observacoes: vazio(d.observacoes),
+    // Só vai quando o treinador mestre escolheu; sem ele o banco usa quem cadastra.
+    ...(d.treinadorId ? { treinador_id: d.treinadorId } : {}),
   };
 }
 
@@ -119,7 +130,11 @@ export class AlunosSupabaseRepository extends AlunosRepository {
     return this.buscar(alunoId);
   }
 
-  private erroDeGravacao(error: { code?: string }): unknown {
-    return error.code === '23505' ? ErrorAdapter.deCodigo('CONFLITO', EMAIL_REPETIDO) : error;
+  private erroDeGravacao(error: { code?: string; hint?: string }): unknown {
+    if (error.code === '23505') return ErrorAdapter.deCodigo('CONFLITO', EMAIL_REPETIDO);
+    if (error.hint === 'RESPONSAVEL_INVALIDO') {
+      return ErrorAdapter.deCodigo('DADOS_INVALIDOS', RESPONSAVEL_INVALIDO);
+    }
+    return error;
   }
 }

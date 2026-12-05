@@ -15,6 +15,12 @@
     <la-logo tamanho="sm" />
   </a>
   <span class="usuario">{{ perfil()?.nome }}</span>
+  @if (ehAluno()) {
+    <a mat-button class="trocar" [routerLink]="rotas.app.inicio">
+      <mat-icon aria-hidden="true">person</mat-icon>
+      Minha área
+    </a>
+  }
   <button mat-button type="button" class="sair" (click)="onSair()">
     <mat-icon aria-hidden="true">logout</mat-icon>
     Sair
@@ -32,7 +38,7 @@
     [class.aberta]="gavetaAberta()"
     [attr.inert]="navVisivel() ? null : ''"
   >
-    <la-side-nav [itens]="itens" [recolhida]="navRecolhida()" (navegou)="fecharGaveta()" />
+    <la-side-nav [itens]="itens()" [recolhida]="navRecolhida()" (navegou)="fecharGaveta()" />
   </aside>
 
   <main id="conteudo" class="conteudo" tabindex="-1">

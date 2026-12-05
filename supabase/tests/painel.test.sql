@@ -29,7 +29,7 @@ insert into public.alunos (treinador_id, nome, email_convite) values ('44444444-
 
 -- ---------- Lista do painel ----------
 select pg_temp.entrar('11111111-1111-1111-1111-111111111111');
-select is((select string_agg(nome, ',' order by nome) from public.alunos_painel), 'Aluno Demo,Aluno Inativo', 'treinador vê só os alunos dele');
+select is((select string_agg(nome, ',' order by nome) from public.alunos_painel), 'Aluno Demo,Aluno do Outro,Aluno Inativo', 'treinador mestre vê todos os alunos');
 select is((select ultima_semana_numero::int from public.alunos_painel where id = current_setting('t.aluno')::uuid), 3, 'última semana publicada (o rascunho não conta)');
 select is((select vinculado from public.alunos_painel where id = current_setting('t.aluno')::uuid), true, 'convite aceito (já entrou)');
 select is((select ultimo_treino is not null from public.alunos_painel where id = current_setting('t.aluno')::uuid), true, 'último treino registrado no portal');
@@ -58,7 +58,8 @@ select is((select count(*)::int from public.alunos_painel), 1, 'aluno vê no má
 select pg_temp.sair();
 
 select pg_temp.entrar('44444444-4444-4444-4444-444444444444');
-select is((select string_agg(nome, ',') from public.alunos_painel), 'Aluno do Outro', 'outro treinador vê só o aluno dele');
+select is((select string_agg(nome || ':' || pode_alterar, ',' order by nome) from public.alunos_painel),
+  'Aluno Demo:false,Aluno do Outro:true,Aluno Inativo:false', 'treinador comum vê todos e só altera o dele');
 select pg_temp.sair();
 
 select set_config('role', 'anon', true);

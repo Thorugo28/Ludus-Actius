@@ -18,12 +18,17 @@ export const NAV_TREINADOR: readonly NavItem[] = [
   { rota: ROTAS.painel.exportar, rotulo: 'Exportar', icone: 'download' },
 ];
 
+/** Só para o treinador mestre. */
+export const NAV_ADMIN: readonly NavItem[] = [
+  { rota: ROTAS.painel.treinadores, rotulo: 'Treinadores', icone: 'manage_accounts' },
+];
+
 /** Abaixo disso a navegação vira gaveta (03-design-system §6). */
 export const PAINEL_CELULAR = '(max-width: 56.1875em)';
 
 /**
  * Painel do treinador: cabeçalho escuro, navegação lateral recolhível
- * (gaveta no celular), breadcrumb e conteúdo.
+ * (gaveta no celular), breadcrumb e conteúdo. Quem também é aluno vê o atalho "Minha área".
  */
 @Component({
   selector: 'la-painel-layout',
@@ -57,7 +62,11 @@ export class PainelLayoutComponent {
   protected readonly recolhida = signal(false);
   protected readonly gavetaAberta = signal(false);
   protected readonly perfil = this.auth.perfil;
-  protected readonly itens = NAV_TREINADOR;
+  protected readonly itens = computed(() =>
+    this.auth.ehAdmin() ? [...NAV_TREINADOR, ...NAV_ADMIN] : NAV_TREINADOR,
+  );
+  /** Treinador que também é aluno troca para a área dele. */
+  protected readonly ehAluno = this.auth.ehAluno;
   protected readonly rotas = ROTAS;
 
   /** No celular a navegação some (gaveta fechada); no desktop pode estar recolhida. */

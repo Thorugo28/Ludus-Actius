@@ -36,14 +36,13 @@ O que está no repositório para isso:
 Só depois que a zona `ludusactius.com.br` estiver **Active** na Cloudflare (nameservers propagados):
 
 1. No Worker `ludus-actius`: **Settings > Domains & Routes > Add > Custom domain** → `ludusactius.com.br`.
-2. Repita para `www.ludusactius.com.br` (cria o DNS do `www` e o certificado).
-3. Redirecionar `www` para o domínio principal: na zona `ludusactius.com.br`, **Rules > Overview > Templates > Redirect from WWW to root** (redirect 301, mantém caminho e query). Resultado: `https://www.ludusactius.com.br/x` → `https://ludusactius.com.br/x`.
+2. Redirecionar `www` para o domínio principal: na zona `ludusactius.com.br`, **Rules > Overview > Templates > Redirect from WWW to root** (`https://www.*` → `https://${1}`, 301, marcar *Preservar string de consulta*). Ao implantar, a Cloudflare avisa que não há `www` com proxy: escolha **Crie um novo registro de DNS com proxy**. Não adicione o `www` como custom domain do Worker (conflita com esse registro). Resultado: `https://www.ludusactius.com.br/x` → `https://ludusactius.com.br/x`.
 
 HTTPS é automático. Confira em **SSL/TLS** que o modo está em *Full* ou *Full (strict)* e ligue **Always Use HTTPS**.
 
 ## 3. Conferir o site no ar
 
-- `https://ludusactius.com.br` abre a home; `https://ludusactius.com.br/sobre` leva à seção Conheça-nos.
+- `https://ludusactius.com.br` abre a home; `https://ludusactius.com.br/contato` leva à seção Faça parte (`/sobre`, endereço antigo, volta para a home).
 - Recarregar numa rota interna (ex.: `/entrar`) não dá 404 (fallback de SPA).
 - O login com Google só volta para o domínio depois dos ajustes do passo 4.
 
@@ -70,5 +69,5 @@ Nunca vão para o repositório: senha do banco, *secret key* / `service_role`, *
 | Build falha em "Unsupported engine" ou erro do Angular CLI sobre Node | `.node-version` ausente ou Node antigo; confira o log do build |
 | Deploy falha com "Missing entry-point" ou pasta não encontrada | `assets.directory` diferente da saída do build (`dist/ludus-actius/browser`) |
 | 404 ao recarregar uma rota interna | `not_found_handling` fora do `wrangler.jsonc` publicado |
-| `www` não redireciona | Falta o custom domain do `www` (passo 2.2) ou a regra do passo 2.3 |
+| `www` não redireciona | Falta a regra do passo 2.2 ou o registro DNS `www` com proxy (nuvem laranja) |
 | Depois do Google volta para `localhost` | *Site URL* / *Redirect URLs* do passo 4.4 |

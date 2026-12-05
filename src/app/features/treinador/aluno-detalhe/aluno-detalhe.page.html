@@ -15,12 +15,22 @@
         <mat-icon aria-hidden="true">download</mat-icon>
         Exportar
       </a>
-      <a mat-flat-button [routerLink]="rotas.importar(d.aluno.id)">
-        <mat-icon aria-hidden="true">upload_file</mat-icon>
-        Importar planilha
-      </a>
+      @if (d.aluno.podeAlterar) {
+        <a mat-flat-button [routerLink]="rotas.importar(d.aluno.id)">
+          <mat-icon aria-hidden="true">upload_file</mat-icon>
+          Importar planilha
+        </a>
+      }
     </div>
   </la-page-header>
+
+  @if (!d.aluno.podeAlterar) {
+    <p class="aviso-leitura" role="note">
+      <mat-icon aria-hidden="true">visibility</mat-icon>
+      Só leitura: quem altera o treino deste aluno é
+      {{ d.aluno.treinadorNome ?? 'o treinador responsável' }}.
+    </p>
+  }
 
   <div class="grade">
     <la-surface class="cartao">
@@ -53,26 +63,30 @@
       @if (state.erroSituacao(); as e) {
         <p class="erro" role="alert">{{ e.userMessage }}</p>
       }
-      <div class="acoes">
-        <button mat-stroked-button type="button" (click)="editar(d.aluno)">
-          <mat-icon aria-hidden="true">edit</mat-icon>
-          Editar dados
-        </button>
-        <button
-          mat-button
-          type="button"
-          [disabled]="state.alterandoSituacao()"
-          (click)="alternarSituacao(d.aluno)"
-        >
-          <mat-icon aria-hidden="true">{{ d.aluno.ativo ? 'block' : 'restart_alt' }}</mat-icon>
-          {{ d.aluno.ativo ? 'Desativar' : 'Reativar' }}
-        </button>
-      </div>
+      @if (d.aluno.podeAlterar) {
+        <div class="acoes">
+          <button mat-stroked-button type="button" (click)="editar(d.aluno)">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            Editar dados
+          </button>
+          <button
+            mat-button
+            type="button"
+            [disabled]="state.alterandoSituacao()"
+            (click)="alternarSituacao(d.aluno)"
+          >
+            <mat-icon aria-hidden="true">{{ d.aluno.ativo ? 'block' : 'restart_alt' }}</mat-icon>
+            {{ d.aluno.ativo ? 'Desativar' : 'Reativar' }}
+          </button>
+        </div>
+      }
     </la-surface>
 
     <la-surface class="cartao">
       <h2 class="secao-titulo">Dados</h2>
       <dl class="dados">
+        <dt>Responsável</dt>
+        <dd>{{ d.aluno.treinadorNome ?? '—' }}</dd>
         <dt>Categoria</dt>
         <dd>{{ d.aluno.categoria ?? '—' }}</dd>
         <dt>Peso corporal</dt>
@@ -192,10 +206,14 @@
       </la-surface>
     } @empty {
       <la-surface>
-        <p>Nenhuma semana ainda. Importe a planilha do aluno para começar.</p>
-        <div class="acoes">
-          <a mat-flat-button [routerLink]="rotas.importar(d.aluno.id)">Importar planilha</a>
-        </div>
+        @if (d.aluno.podeAlterar) {
+          <p>Nenhuma semana ainda. Importe a planilha do aluno para começar.</p>
+          <div class="acoes">
+            <a mat-flat-button [routerLink]="rotas.importar(d.aluno.id)">Importar planilha</a>
+          </div>
+        } @else {
+          <p>Nenhuma semana ainda.</p>
+        }
       </la-surface>
     }
   </section>

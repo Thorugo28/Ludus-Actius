@@ -45,6 +45,8 @@ export class AppLayoutComponent {
   protected readonly iniciais = this.auth.iniciais;
   protected readonly itens = NAV_ALUNO;
   protected readonly rotas = ROTAS;
+  /** Treinador que também é aluno volta para o painel pelo menu da conta. */
+  protected readonly ehTreinador = this.auth.ehTreinador;
 
   protected async onSair(): Promise<void> {
     await this.auth.sair();

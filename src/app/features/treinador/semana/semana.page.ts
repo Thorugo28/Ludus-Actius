@@ -60,11 +60,11 @@ export class SemanaPage implements OnInit {
   });
 
   ngOnInit(): void {
-    void this.state.carregar(this.semanaId());
+    void this.state.carregar(this.semanaId(), this.alunoId());
   }
 
   protected recarregar(): void {
-    void this.state.carregar(this.semanaId());
+    void this.state.carregar(this.semanaId(), this.alunoId());
   }
 
   protected irParaDia(numero: number): void {

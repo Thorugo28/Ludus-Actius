@@ -4,12 +4,12 @@
 --
 -- Usuários (login local por e-mail/senha não está ligado; estes usuários
 -- existem para os testes de RLS em supabase/tests e para o SQL Editor local):
---   treinador@exemplo.test  → treinador
+--   treinador@exemplo.test  → treinador mestre (admin), como os e-mails que já existiam
 --   aluno@exemplo.test      → aluno convidado e ativo (recebe a semana de exemplo)
 --   inativo@exemplo.test    → aluno convidado e desativado
 -- =====================================================================
 
-insert into public.treinadores_autorizados (email) values ('treinador@exemplo.test');
+insert into public.treinadores_autorizados (email, admin) values ('treinador@exemplo.test', true);
 
 insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data, raw_app_meta_data, email_confirmed_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', '11111111-1111-1111-1111-111111111111', 'authenticated', 'authenticated',

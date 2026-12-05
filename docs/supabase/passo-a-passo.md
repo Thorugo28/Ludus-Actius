@@ -92,10 +92,10 @@ Confira em **Table Editor**: as tabelas aparecem com o selo de RLS ligado.
 No **SQL Editor**:
 
 ```sql
-insert into public.treinadores_autorizados (email) values ('seu.email@gmail.com');
+insert into public.treinadores_autorizados (email, nome, admin) values ('seu.email@gmail.com', 'Seu Nome', true);
 ```
 
-O e-mail vai em minúsculas. Essa tabela não tem acesso pela API: só pelo SQL Editor. No projeto do Miguel, é aqui que entra o e-mail dele.
+O e-mail vai em minúsculas. `admin = true` = **treinador mestre** (vê e altera todos os alunos e gerencia treinadores). Só o primeiro mestre entra pelo SQL Editor: depois, os outros treinadores são adicionados pela tela **Painel → Treinadores** (funções `listar/salvar/remover_treinador`). A tabela continua sem acesso direto pela API. Ao aplicar a migration `20261207120000_papeis_admin_responsavel.sql`, todo e-mail que já estava na tabela virou mestre.
 
 ## 6. Ligar o front e entrar
 
@@ -166,14 +166,17 @@ Aluno clica "Entrar com Google" ──► Google ──► Supabase Auth
         │                                         │ sim
         │                      trigger cria perfis + liga alunos.perfil_id
         ▼
-/auth/callback ──► meu_acesso() ──► papel 'treinador' → /painel
+/auth/callback ──► meu_acesso() ──► papel 'treinador' → /painel (se também for aluno, "Minha área" leva a /app)
                                     papel 'aluno'     → /app
                                     sem papel         → /acesso-negado
 ```
 
+Uma conta pode ser **treinador e aluno** ao mesmo tempo (o treinador que treina a si mesmo): basta cadastrar o e-mail dele também como aluno. `meu_acesso()` devolve `papel` (o principal), `aluno_id` (preenchido se também é aluno), `treinador` e `admin`. Cada aluno tem um **treinador responsável** (`alunos.treinador_id`); só o mestre troca o responsável.
+
 | Quem | Vê | Escreve |
 | --- | --- | --- |
-| Treinador | Tudo dos **seus** alunos, inclusive semanas em rascunho | Tudo dos seus alunos |
+| Treinador mestre (admin) | Todos os alunos, inclusive rascunhos | Tudo de todos os alunos; lista de treinadores; troca o responsável |
+| Treinador | Todos os alunos, inclusive rascunhos (só leitura nos de outro) | Só os alunos dos quais é o responsável (importar, prescrever, publicar, comentar, E1RM, dados) |
 | Aluno ativo | Só o que é dele e só semanas **publicadas** | Séries, feedback, "não fiz" e intervalo (função `registrar_exercicio`) |
 | Aluno desativado | O histórico dele | Nada; e não recebe semana nova (trigger) |
 | Logado sem convite | Nada | Nada |

@@ -92,14 +92,16 @@ export function statusDoDia(d: DiaDeTreino): { texto: string; tom: StatusChipTom
                     }
                   </td>
                   <td class="td-actions sem-rotulo">
-                    <button
-                      mat-icon-button
-                      type="button"
-                      [attr.aria-label]="'Ajustar ' + e.prescricao.nome"
-                      (click)="ajustar.emit(e.prescricao)"
-                    >
-                      <mat-icon aria-hidden="true">edit</mat-icon>
-                    </button>
+                    @if (!somenteLeitura()) {
+                      <button
+                        mat-icon-button
+                        type="button"
+                        [attr.aria-label]="'Ajustar ' + e.prescricao.nome"
+                        (click)="ajustar.emit(e.prescricao)"
+                      >
+                        <mat-icon aria-hidden="true">edit</mat-icon>
+                      </button>
+                    }
                     @if (editavel() && !temRegistro(e)) {
                       <button
                         mat-icon-button
@@ -126,26 +128,33 @@ export function statusDoDia(d: DiaDeTreino): { texto: string; tom: StatusChipTom
         }
 
         <div class="rodape">
-          <div class="bloco">
-            <label class="rotulo" [for]="'comentario-' + d.id">Comentário do treinador</label>
-            <textarea
-              class="campo"
-              rows="2"
-              [id]="'comentario-' + d.id"
-              [value]="rascunho()"
-              (input)="rascunho.set($any($event.target).value)"
-            ></textarea>
-            <div class="acoes">
-              <button
-                mat-stroked-button
-                type="button"
-                [disabled]="!mudou() || salvando()"
-                (click)="salvarComentario.emit(rascunho())"
-              >
-                {{ salvando() ? 'Salvando…' : 'Salvar comentário' }}
-              </button>
+          @if (somenteLeitura()) {
+            <div class="bloco">
+              <span class="rotulo">Comentário do treinador</span>
+              <p class="comentario-leitura">{{ d.comentarioTreinador || '—' }}</p>
             </div>
-          </div>
+          } @else {
+            <div class="bloco">
+              <label class="rotulo" [for]="'comentario-' + d.id">Comentário do treinador</label>
+              <textarea
+                class="campo"
+                rows="2"
+                [id]="'comentario-' + d.id"
+                [value]="rascunho()"
+                (input)="rascunho.set($any($event.target).value)"
+              ></textarea>
+              <div class="acoes">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="!mudou() || salvando()"
+                  (click)="salvarComentario.emit(rascunho())"
+                >
+                  {{ salvando() ? 'Salvando…' : 'Salvar comentário' }}
+                </button>
+              </div>
+            </div>
+          }
 
           <div
             class="bloco feedback"
@@ -187,6 +196,8 @@ export function statusDoDia(d: DiaDeTreino): { texto: string; tom: StatusChipTom
 export class DiaPainelComponent {
   readonly dia = input.required<DiaDeTreino>();
   readonly salvando = input(false);
+  /** Aluno de outro treinador: sem ajustar, adicionar, remover nem comentar. */
+  readonly somenteLeitura = input(false);
   readonly salvarComentario = output<string>();
   readonly ajustar = output<ExercicioPrescrito>();
   readonly adicionar = output<void>();
@@ -198,7 +209,9 @@ export class DiaPainelComponent {
   );
   protected readonly status = computed(() => statusDoDia(this.dia()));
   /** Exercícios só entram ou saem enquanto o dia não foi concluído (sem feedback). */
-  protected readonly editavel = computed(() => !this.dia().descanso && !this.dia().feedback);
+  protected readonly editavel = computed(
+    () => !this.somenteLeitura() && !this.dia().descanso && !this.dia().feedback,
+  );
   protected readonly textoSeriesReps = textoSeriesReps;
   protected readonly textoCarga = textoCarga;
   protected readonly textoSerieFeita = textoSerieFeita;

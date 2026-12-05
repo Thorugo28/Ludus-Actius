@@ -40,68 +40,70 @@
         [dados]="dados"
         [levantamento]="filtro.valores().levantamento"
         [periodo]="filtro.valores().periodo"
-        [podeEditar]="true"
+        [podeEditar]="podeAlterar()"
         (mudarLevantamento)="onLevantamento($event)"
         (mudarPeriodo)="onPeriodo($event)"
         (removerMarca)="remover($event)"
       />
 
-      <la-surface class="form-marca">
-        <form (submit)="salvarMarca($event)" novalidate>
-          <h2 class="secao-titulo">
-            Informar E1RM de {{ nomes[filtro.valores().levantamento].toLowerCase() }}
-          </h2>
-          <p class="secundario">
-            O E1RM que você informa "de cabeça" vale mais que o estimado das séries e aparece para o
-            aluno.
-          </p>
-          <div class="campos">
-            <div>
-              <label class="rotulo" for="marca-kg">E1RM (kg)</label>
-              <input
-                id="marca-kg"
-                class="campo"
-                inputmode="decimal"
-                autocomplete="off"
-                placeholder="182,5"
-                [value]="novoKg()"
-                (input)="novoKg.set($any($event.target).value)"
-              />
+      @if (podeAlterar()) {
+        <la-surface class="form-marca">
+          <form (submit)="salvarMarca($event)" novalidate>
+            <h2 class="secao-titulo">
+              Informar E1RM de {{ nomes[filtro.valores().levantamento].toLowerCase() }}
+            </h2>
+            <p class="secundario">
+              O E1RM que você informa "de cabeça" vale mais que o estimado das séries e aparece para
+              o aluno.
+            </p>
+            <div class="campos">
+              <div>
+                <label class="rotulo" for="marca-kg">E1RM (kg)</label>
+                <input
+                  id="marca-kg"
+                  class="campo"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="182,5"
+                  [value]="novoKg()"
+                  (input)="novoKg.set($any($event.target).value)"
+                />
+              </div>
+              <div>
+                <label class="rotulo" for="marca-data">Data</label>
+                <input
+                  id="marca-data"
+                  class="campo"
+                  type="date"
+                  [max]="hoje"
+                  [value]="novaData()"
+                  (input)="novaData.set($any($event.target).value)"
+                />
+              </div>
+              <div class="campo-obs">
+                <label class="rotulo" for="marca-obs">Observação (opcional)</label>
+                <input
+                  id="marca-obs"
+                  class="campo"
+                  autocomplete="off"
+                  maxlength="200"
+                  [value]="novaObs()"
+                  (input)="novaObs.set($any($event.target).value)"
+                />
+              </div>
             </div>
-            <div>
-              <label class="rotulo" for="marca-data">Data</label>
-              <input
-                id="marca-data"
-                class="campo"
-                type="date"
-                [max]="hoje"
-                [value]="novaData()"
-                (input)="novaData.set($any($event.target).value)"
-              />
+            @if (erroForm() ?? state.erroMarca()?.userMessage; as msg) {
+              <p class="erro" role="alert">{{ msg }}</p>
+            }
+            <div class="acoes">
+              <button mat-flat-button type="submit" [disabled]="state.salvando()">
+                <mat-icon aria-hidden="true">save</mat-icon>
+                Salvar E1RM
+              </button>
             </div>
-            <div class="campo-obs">
-              <label class="rotulo" for="marca-obs">Observação (opcional)</label>
-              <input
-                id="marca-obs"
-                class="campo"
-                autocomplete="off"
-                maxlength="200"
-                [value]="novaObs()"
-                (input)="novaObs.set($any($event.target).value)"
-              />
-            </div>
-          </div>
-          @if (erroForm() ?? state.erroMarca()?.userMessage; as msg) {
-            <p class="erro" role="alert">{{ msg }}</p>
-          }
-          <div class="acoes">
-            <button mat-flat-button type="submit" [disabled]="state.salvando()">
-              <mat-icon aria-hidden="true">save</mat-icon>
-              Salvar E1RM
-            </button>
-          </div>
-        </form>
-      </la-surface>
+          </form>
+        </la-surface>
+      }
     </div>
   } @else {
     <la-historico-view

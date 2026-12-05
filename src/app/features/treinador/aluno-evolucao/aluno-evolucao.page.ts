@@ -78,6 +78,8 @@ export class AlunoEvolucaoPage implements OnInit {
   protected readonly levantamentos = LEVANTAMENTOS;
   protected readonly nomes = NOMES_LEVANTAMENTO;
   protected readonly nomeAluno = signal<string | null>(null);
+  /** Aluno de outro treinador: sem informar nem apagar E1RM (o banco recusa de todo jeito). */
+  protected readonly podeAlterar = signal(true);
   protected readonly hoje = hojeIso();
 
   /** Formulário do E1RM informado. */
@@ -94,7 +96,10 @@ export class AlunoEvolucaoPage implements OnInit {
     void this.state.carregar(this.alunoId());
     this.alunos
       .buscar(this.alunoId())
-      .then((a) => this.nomeAluno.set(a.nome))
+      .then((a) => {
+        this.nomeAluno.set(a.nome);
+        this.podeAlterar.set(a.podeAlterar);
+      })
       .catch(() => this.nomeAluno.set(null));
   }
 

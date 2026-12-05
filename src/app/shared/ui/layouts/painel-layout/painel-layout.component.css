@@ -19,6 +19,7 @@
 }
 
 .menu,
+.trocar,
 .sair {
   --mat-icon-button-icon-color: var(--color-text-heading);
   --mat-button-text-label-text-color: var(--color-text-subtle);

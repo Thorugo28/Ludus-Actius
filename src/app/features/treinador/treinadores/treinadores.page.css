@@ -1,0 +1,12 @@
+.nome {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-heading);
+}
+
+.principal .secundario {
+  display: block;
+}
+
+.rodape {
+  margin-top: var(--space-4);
+}

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideAuthFake } from '@testing/auth-fake';
 import { provideSupabaseFake } from '@testing/supabase-fake';
 import {
   LinhaSemanaHistorico,
@@ -172,6 +173,20 @@ describe('EvolucaoSupabaseRepository', () => {
     await r.buscar('aluno-1');
     expect(fake.ultima('semanas')?.metodos).toContainEqual(['eq', ['aluno_id', 'aluno-1']]);
     expect(fake.ultima('marcas_1rm')?.metodos).toContainEqual(['eq', ['aluno_id', 'aluno-1']]);
+  });
+
+  it('aluno logado com id (treinador que também é aluno): publicadas e só dele', async () => {
+    const { fake, provider } = provideSupabaseFake();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provider, provideAuthFake('treinador').provider],
+    });
+    fake.responder('semanas', { data: [] });
+    fake.responder('marcas_1rm', { data: [] });
+    await TestBed.inject(EvolucaoRepository).buscar(null);
+    expect(fake.ultima('semanas')?.metodos).toContainEqual(['eq', ['aluno_id', 'mock-aluno']]);
+    expect(fake.ultima('semanas')?.metodos).toContainEqual(['not', ['publicada_em', 'is', null]]);
+    expect(fake.ultima('marcas_1rm')?.metodos).toContainEqual(['eq', ['aluno_id', 'mock-aluno']]);
   });
 
   it('erro do banco sobe', async () => {

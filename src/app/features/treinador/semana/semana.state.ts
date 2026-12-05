@@ -3,16 +3,21 @@ import { ErrorAdapter } from '@core/errors/error-adapter';
 import { StateBase } from '@core/state/state-base';
 import { DiaDeTreino, ExercicioDoDia } from '@shared/types/treino';
 import { AcompanhamentoRepository } from '../data/acompanhamento.repository';
+import { AlunosRepository } from '../data/alunos.repository';
 import { AjustePrescricao, SemanaDetalhe } from '../data/painel.types';
 
 /** Semana do aluno no painel: prescrição + registro, comentário do dia, ajustes e publicação. */
 @Injectable()
 export class SemanaState {
   private readonly repo = inject(AcompanhamentoRepository);
+  private readonly alunos = inject(AlunosRepository);
   private readonly estado = new StateBase<SemanaDetalhe>();
+  private readonly _podeAlterar = signal(true);
 
   readonly semana = this.estado.data;
   readonly erro = this.estado.error;
+  /** Falso = aluno de outro treinador: a tela vira só leitura (o banco recusa de todo jeito). */
+  readonly podeAlterar = this._podeAlterar.asReadonly();
   /** Ids dos dias com comentário sendo salvo. */
   readonly salvandoComentario = signal<ReadonlySet<string>>(new Set());
   readonly publicando = signal(false);
@@ -27,8 +32,15 @@ export class SemanaState {
     };
   });
 
-  carregar(semanaId: string): Promise<void> {
-    return this.estado.run(() => this.repo.buscarSemana(semanaId));
+  carregar(semanaId: string, alunoId?: string): Promise<void> {
+    return this.estado.run(async () => {
+      const [semana, aluno] = await Promise.all([
+        this.repo.buscarSemana(semanaId),
+        alunoId ? this.alunos.buscar(alunoId) : null,
+      ]);
+      this._podeAlterar.set(aluno?.podeAlterar ?? true);
+      return semana;
+    });
   }
 
   /** Salva o comentário do dia. Lança AppError em caso de falha. */

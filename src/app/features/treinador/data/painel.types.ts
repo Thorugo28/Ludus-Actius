@@ -29,6 +29,14 @@ export interface AlunoPainel {
   /** Último feedback com incômodo = Sim nos últimos 14 dias (ISO). */
   readonly ultimoIncomodo: string | null;
   readonly ultimaSemana: { readonly id: string; readonly numero: number } | null;
+  /** Treinador responsável (quem importa, prescreve e publica). */
+  readonly treinadorId: string;
+  readonly treinadorNome: string | null;
+  /**
+   * Quem está logado pode alterar este aluno (é o responsável ou o treinador mestre).
+   * Falso = só leitura. A regra de verdade está no banco (RLS).
+   */
+  readonly podeAlterar: boolean;
 }
 
 export function situacaoDo(a: Pick<AlunoPainel, 'ativo' | 'vinculado'>): SituacaoAluno {
@@ -43,6 +51,26 @@ export interface DadosAluno {
   readonly categoria: string | null;
   readonly pesoCorporal: number | null;
   readonly observacoes: string | null;
+  /** Só o treinador mestre escolhe/troca o responsável. Ausente = não mexe (ou "eu", no cadastro). */
+  readonly treinadorId?: string | null;
+}
+
+/** Linha da tela Treinadores (só o treinador mestre vê). */
+export interface Treinador {
+  readonly email: string;
+  readonly nome: string;
+  /** Treinador mestre: altera todos os alunos e gerencia treinadores. */
+  readonly admin: boolean;
+  /** Nulo = ainda não entrou com o Google (não pode ser responsável por aluno ainda). */
+  readonly perfilId: string | null;
+  /** Alunos dos quais é o responsável. */
+  readonly alunos: number;
+}
+
+export interface DadosTreinador {
+  readonly email: string;
+  readonly nome: string | null;
+  readonly admin: boolean;
 }
 
 export interface SemanaResumo {

@@ -190,19 +190,29 @@ O front começa com dados mockados atrás dos repositórios (`*.repository.ts`).
 
 **Objetivo:** página institucional da Ludus Actius para dar credibilidade e captar alunos.
 
-> **Status (04/12/2026): concluída em código, sem commit.** O Miguel aprovou a home da POC, então o site é **uma página só**, igual à POC, com as correções dele: hero, Como funciona ("Resultados constantes e base sólida."), Conheça-nos (`#sobre`, só o cartão "Equipe Ludus") e Faça parte (`#contato`). `/sobre` e `/contato` continuam valendo e levam à seção da home. O contato é uma seção simples (WhatsApp, Instagram, e-mail), sem formulário nem passo a passo; os dados ficam em `src/app/features/site/contato/contato-site.ts` e, enquanto forem `null`, aparecem como "Em breve". Regra do CREF coberta por teste: nenhum nome de treinador no site.
+> **Status (04/12/2026): concluída em código, sem commit.** O Miguel aprovou a home da POC, então o site é **uma página só**, igual à POC, com as correções dele: hero, Como funciona ("Resultados constantes e base sólida."), e Faça parte (`#contato`). `/contato` leva à seção. **Em 05/12/2026 o Conheça-nos saiu a pedido do Miguel**; `/sobre` agora volta para a home. O contato é uma seção simples (WhatsApp, Instagram, e-mail), sem formulário nem passo a passo; os dados ficam em `src/app/features/site/contato/contato-site.ts` e, enquanto forem `null`, aparecem como "Em breve". Regra do CREF coberta por teste: nenhum nome de treinador no site.
 >
-> **Falta do Miguel:** número do WhatsApp, usuário do Instagram, e-mail de contato e o texto definitivo do Conheça-nos (hoje é o provisório da POC). A pré-renderização (SSG) e a og-image passaram para a etapa 8, junto com o domínio.
+> **Falta do Miguel:** número do WhatsApp, usuário do Instagram, e e-mail de contato. A pré-renderização (SSG) e a og-image passaram para a etapa 8, junto com o domínio.
 
 **Entregáveis**
-- Home de página única (hero, Como funciona, Conheça-nos, Faça parte) no `site-layout`, com a identidade da marca (Cinzel/EB Garamond, tema escuro). Cabeçalho com âncoras e botão "Entrar".
+- Home de página única (hero, Como funciona, Faça parte; Conheça-nos removido em 05/12/2026) no `site-layout`, com a identidade da marca (Cinzel/EB Garamond, tema escuro). Cabeçalho com âncoras e botão "Entrar".
 - Contatos num único arquivo de configuração, fácil de trocar.
 
-**Dependências:** etapa 1 e **conteúdo do Miguel** (contatos e texto do Conheça-nos).
+**Dependências:** etapa 1 e **conteúdo do Miguel** (contatos).
 
 **Critério de pronto:** o Miguel aprovou os textos e o visual, e as páginas passam no Lighthouse (SEO e acessibilidade) sem alertas graves.
 
 ---
+
+## Pedido do Miguel (05/12/2026): papéis e conta treinador + aluno
+
+> **Status (05/12/2026): em código, sem commit.** Migration `20261207120000_papeis_admin_responsavel.sql` (aplicar em produção com `npx supabase db push --remote`).
+
+- **Treinador mestre** (`treinadores_autorizados.admin`): vê e altera todos os alunos, gerencia treinadores em `/painel/treinadores` e troca o treinador responsável do aluno. Todo e-mail que já estava em `treinadores_autorizados` virou mestre.
+- **Treinador comum**: vê o treino de todos os alunos (só leitura) e altera só os alunos dos quais é o responsável (`alunos.treinador_id`): importar, ajustar, publicar, comentar, E1RM, dados, desativar. Cadastra aluno sempre para si.
+- **Treinador que também é aluno**: basta cadastrar o e-mail dele como aluno; o painel mostra "Minha área" e a área do aluno, "Painel do treinador".
+- Remover treinador só depois de passar os alunos dele para outro; ninguém remove a si mesmo nem tira o próprio "mestre".
+- Recomendações gerais importadas pelo mestre num aluno de outro treinador viram recomendação só daquele aluno (não sobrescrevem as gerais do responsável).
 
 ## Etapa 8 — Deploy
 

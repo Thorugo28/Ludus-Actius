@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { AuthFacade } from '@core/auth/auth.facade';
 import { ErrorAdapter } from '@core/errors/error-adapter';
 import { SUPABASE_CLIENT } from '@core/supabase/supabase.client';
 import { DiaDeTreino, SemanaAtual } from '@shared/types/treino';
@@ -40,13 +41,18 @@ interface LinhaSemana {
 @Injectable()
 export class TreinoSupabaseRepository extends TreinoRepository {
   private readonly client = inject(SUPABASE_CLIENT);
+  private readonly auth = inject(AuthFacade);
 
   async buscarSemanaAtual(): Promise<SemanaAtual | null> {
-    const { data, error } = await this.client
+    let consulta = this.client
       .from('semanas')
       .select(
         `id, numero, periodo, ciclos ( nome, objetivos, total_semanas ), dias ( ${SELECT_DIA} )`,
-      )
+      );
+    // Treinador que também é aluno lê pelo RLS as semanas de outros alunos: filtra as dele.
+    const alunoId = this.auth.perfil()?.alunoId;
+    if (alunoId) consulta = consulta.eq('aluno_id', alunoId);
+    const { data, error } = await consulta
       .not('publicada_em', 'is', null)
       .order('publicada_em', { ascending: false })
       .order('numero', { ascending: false })

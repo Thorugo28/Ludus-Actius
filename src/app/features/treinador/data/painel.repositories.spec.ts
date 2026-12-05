@@ -279,23 +279,16 @@ describe('repositórios do painel (Supabase)', () => {
       await expect(repo.buscarSemanas(['s1'])).rejects.toBeTruthy();
     });
 
-    it('recomendações: do aluno, senão as gerais', async () => {
+    it('recomendações: pela função do banco (do aluno, senão as gerais do responsável)', async () => {
       const repo = TestBed.inject(AcompanhamentoRepository);
-      fake.responder(
-        'conteudo_referencia',
-        {
-          data: [
-            { aluno_id: null, conteudo: 'Geral' },
-            { aluno_id: 'a1', conteudo: ' Do aluno ' },
-          ],
-        },
-        { data: [{ aluno_id: null, conteudo: 'Geral' }] },
-        { data: [] },
-      );
+      fake.responder('rpc:recomendacoes_do_aluno', { data: ' Do aluno ' }, { data: null });
       expect(await repo.buscarRecomendacoes('a1')).toBe('Do aluno');
-      expect(await repo.buscarRecomendacoes('a1')).toBe('Geral');
+      expect(fake.ultima('rpc:recomendacoes_do_aluno')?.metodos[0]).toEqual([
+        'rpc',
+        [{ p_aluno_id: 'a1' }],
+      ]);
       expect(await repo.buscarRecomendacoes('a1')).toBeNull();
-      fake.responder('conteudo_referencia', { error: { code: 'x' } });
+      fake.responder('rpc:recomendacoes_do_aluno', { error: { code: 'x' } });
       await expect(repo.buscarRecomendacoes('a1')).rejects.toBeTruthy();
     });
 

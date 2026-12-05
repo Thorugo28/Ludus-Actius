@@ -22,7 +22,10 @@ test.describe('site público', () => {
   test('home de página única: seções e links do cabeçalho', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Como funciona' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Equipe Ludus' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Conheça-nos' })).toHaveCount(0);
+    // No celular os links do cabeçalho ficam escondidos: confere pelo DOM.
+    await expect(page.locator('nav[aria-label="Site"] a')).toHaveCount(1);
+    await expect(page.locator('nav[aria-label="Site"] a')).toContainText('Faça parte');
     await expect(page.locator('body')).not.toContainText(/Miguel|Guilherme/);
 
     await page.getByRole('link', { name: 'Quero fazer parte' }).click();
@@ -30,13 +33,13 @@ test.describe('site público', () => {
     await expect(page.getByRole('heading', { name: 'Faça parte do Ludus!' })).toBeInViewport();
   });
 
-  test('endereços antigos /sobre e /contato levam à seção da home', async ({ page }) => {
+  test('endereços antigos: /contato leva à seção e /sobre à home', async ({ page }) => {
     await page.goto('/contato');
     await expect(page).toHaveURL(/\/#contato$/);
     await expect(page.getByRole('heading', { name: 'Faça parte do Ludus!' })).toBeInViewport();
     await page.goto('/sobre');
-    await expect(page).toHaveURL(/\/#sobre$/);
-    await expect(page.getByRole('heading', { name: 'Conheça-nos' })).toBeInViewport();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   });
 
   test('rota inexistente mostra a página de não encontrado', async ({ page }) => {

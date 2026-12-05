@@ -17,6 +17,12 @@
       <strong>{{ perfil()?.nome }}</strong>
       <small>{{ perfil()?.email }}</small>
     </div>
+    @if (ehTreinador()) {
+      <a mat-menu-item [routerLink]="rotas.painel.alunos">
+        <mat-icon aria-hidden="true">dashboard</mat-icon>
+        <span>Painel do treinador</span>
+      </a>
+    }
     <button mat-menu-item type="button" (click)="onSair()">
       <mat-icon aria-hidden="true">logout</mat-icon>
       <span>Sair</span>

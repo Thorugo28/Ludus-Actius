@@ -29,11 +29,18 @@ import {
   AlunoPainel,
   CicloComSemanas,
   DadosAluno,
+  DadosTreinador,
   FeedbackRecente,
   MarcaAtual,
   SemanaDetalhe,
   SemanaResumo,
+  Treinador,
 } from '../painel.types';
+import {
+  TreinadoresRepository,
+  PROPRIO_ACESSO,
+  TREINADOR_COM_ALUNOS,
+} from '../treinadores.repository';
 
 /**
  * Repositórios do painel no modo demonstração (`npm run start:demo`, E2E, testes de tela):
@@ -55,7 +62,29 @@ interface AlunoMock {
   vinculado: boolean;
   desativadoEm: string | null;
   criadoEm: string;
+  treinadorId: string;
 }
+
+/** Treinadores da demonstração: o logado (PERFIS_MOCK.treinador, mestre) e um treinador comum. */
+export const TREINADOR_DEMO_ID = 'mock-treinador';
+export const OUTRO_TREINADOR_ID = 'mock-treinador-2';
+
+const TREINADORES_SEED: readonly Treinador[] = [
+  {
+    email: 'treinador@exemplo.test',
+    nome: 'Treinador Demo',
+    admin: true,
+    perfilId: TREINADOR_DEMO_ID,
+    alunos: 0,
+  },
+  {
+    email: 'outro.treinador@exemplo.test',
+    nome: 'Outro Treinador',
+    admin: false,
+    perfilId: OUTRO_TREINADOR_ID,
+    alunos: 0,
+  },
+];
 
 const ALUNOS_SEED: readonly AlunoMock[] = [
   {
@@ -69,6 +98,7 @@ const ALUNOS_SEED: readonly AlunoMock[] = [
     vinculado: true,
     desativadoEm: null,
     criadoEm: diasAtras(60),
+    treinadorId: TREINADOR_DEMO_ID,
   },
   {
     id: 'aluna-sem-feedback',
@@ -81,6 +111,7 @@ const ALUNOS_SEED: readonly AlunoMock[] = [
     vinculado: true,
     desativadoEm: null,
     criadoEm: diasAtras(40),
+    treinadorId: OUTRO_TREINADOR_ID,
   },
   {
     id: 'aluno-novo',
@@ -93,6 +124,7 @@ const ALUNOS_SEED: readonly AlunoMock[] = [
     vinculado: false,
     desativadoEm: null,
     criadoEm: diasAtras(1),
+    treinadorId: TREINADOR_DEMO_ID,
   },
   {
     id: 'aluno-inativo',
@@ -105,6 +137,7 @@ const ALUNOS_SEED: readonly AlunoMock[] = [
     vinculado: true,
     desativadoEm: diasAtras(20),
     criadoEm: diasAtras(120),
+    treinadorId: TREINADOR_DEMO_ID,
   },
 ];
 
@@ -473,6 +506,9 @@ interface DadosExercicio {
 @Injectable({ providedIn: 'root' })
 export class TreinadorMockDb {
   readonly alunos: AlunoMock[] = ALUNOS_SEED.map((a) => ({ ...a }));
+  readonly treinadores: Treinador[] = TREINADORES_SEED.map((t) => ({ ...t }));
+  /** Quem está "logado" no painel da demonstração (testes trocam para treinador comum). */
+  logado = { id: TREINADOR_DEMO_ID, admin: true };
   readonly ciclos = new Map<string, CicloResumo[]>([
     [
       'aluno-demo',
@@ -573,6 +609,8 @@ export class TreinadorMockDb {
       .sort();
     return {
       ...a,
+      treinadorNome: this.treinadores.find((t) => t.perfilId === a.treinadorId)?.nome ?? null,
+      podeAlterar: this.logado.admin || a.treinadorId === this.logado.id,
       ultimoTreino: treinos.at(-1) ?? null,
       semanasSemFeedback: semFeedback,
       ultimoIncomodo: incomodos.at(-1) ?? null,
@@ -811,6 +849,7 @@ export class AlunosMockRepository extends AlunosRepository {
       vinculado: false,
       desativadoEm: null,
       criadoEm: new Date().toISOString(),
+      treinadorId: (this.db.logado.admin && dados.treinadorId) || this.db.logado.id,
     };
     this.db.alunos.push(novo);
     return this.db.painel(novo);
@@ -824,6 +863,7 @@ export class AlunosMockRepository extends AlunosRepository {
     // Trocar o e-mail desfaz o vínculo (regra do banco).
     if (d.email !== a.email) a.vinculado = false;
     Object.assign(a, d);
+    if (this.db.logado.admin && dados.treinadorId) a.treinadorId = dados.treinadorId;
     return this.db.painel(a);
   }
 
@@ -854,6 +894,51 @@ export class AlunosMockRepository extends AlunosRepository {
     if (this.db.alunos.some((a) => a.email === e && a.id !== exceto)) {
       throw ErrorAdapter.deCodigo('CONFLITO', EMAIL_REPETIDO);
     }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Treinadores (só o mestre)
+// ---------------------------------------------------------------------------
+
+@Injectable()
+export class TreinadoresMockRepository extends TreinadoresRepository {
+  private readonly db = inject(TreinadorMockDb);
+
+  async listar(): Promise<Treinador[]> {
+    await this.db.espera();
+    return this.db.treinadores
+      .map((t) => ({
+        ...t,
+        alunos: this.db.alunos.filter((a) => t.perfilId && a.treinadorId === t.perfilId).length,
+      }))
+      .sort((a, b) => Number(b.admin) - Number(a.admin) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+
+  async salvar(dados: DadosTreinador): Promise<void> {
+    await this.db.espera();
+    const email = dados.email.trim().toLowerCase();
+    const existente = this.db.treinadores.find((t) => t.email === email);
+    if (existente?.perfilId === this.db.logado.id && !dados.admin) {
+      throw ErrorAdapter.deCodigo('CONFLITO', PROPRIO_ACESSO);
+    }
+    const nome = dados.nome?.trim() || email;
+    if (existente) {
+      Object.assign(existente, { nome, admin: dados.admin });
+    } else {
+      this.db.treinadores.push({ email, nome, admin: dados.admin, perfilId: null, alunos: 0 });
+    }
+  }
+
+  async remover(email: string): Promise<void> {
+    await this.db.espera();
+    const t = this.db.treinadores.find((x) => x.email === email);
+    if (!t) return;
+    if (t.perfilId === this.db.logado.id) throw ErrorAdapter.deCodigo('CONFLITO', PROPRIO_ACESSO);
+    if (t.perfilId && this.db.alunos.some((a) => a.treinadorId === t.perfilId)) {
+      throw ErrorAdapter.deCodigo('CONFLITO', TREINADOR_COM_ALUNOS);
+    }
+    this.db.treinadores.splice(this.db.treinadores.indexOf(t), 1);
   }
 }
 
@@ -1032,5 +1117,6 @@ export function provideDadosTreinadorDemo(): Provider[] {
     { provide: AlunosRepository, useClass: AlunosMockRepository },
     { provide: AcompanhamentoRepository, useClass: AcompanhamentoMockRepository },
     { provide: CatalogoRepository, useClass: CatalogoMockRepository },
+    { provide: TreinadoresRepository, useClass: TreinadoresMockRepository },
   ];
 }

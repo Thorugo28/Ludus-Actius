@@ -15,11 +15,13 @@ describe('rotas da aplicação', () => {
 
   it.each([
     ['/', null, '/'],
-    ['/sobre', null, '/#sobre'],
+    ['/sobre', null, '/'],
     ['/contato', null, '/#contato'],
     ['/app', null, '/entrar?volta=%2Fapp'],
     ['/app/treino/d1', 'aluno', '/app/treino/d1'],
-    ['/app/informacoes', 'treinador', '/painel/alunos'],
+    // O treinador da demonstração também é aluno: entra nas duas áreas.
+    ['/app/informacoes', 'treinador', '/app/informacoes'],
+    ['/painel/treinadores', 'treinador', '/painel/treinadores'],
     ['/painel', 'treinador', '/painel/alunos'],
     ['/painel/alunos/a1/semanas/s1', 'treinador', '/painel/alunos/a1/semanas/s1'],
     ['/painel/exportar', 'aluno', '/app'],

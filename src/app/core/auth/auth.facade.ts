@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { environment } from '@env/environment';
 import { AuthRepository } from './auth.repository';
-import { Papel, Perfil, Sessao } from './auth.types';
+import { Papel, Perfil, Sessao, temPapel } from './auth.types';
 
 /** Chave do localStorage da sessão falsa (modo demonstração). */
 export const CHAVE_SESSAO_MOCK = 'la.auth.mock';
@@ -11,11 +11,15 @@ export const CHAVE_VOLTA = 'la.auth.volta';
 
 /** Perfis do modo demonstração. Nenhum dado real (CLAUDE.md, checklist de PR item 8). */
 export const PERFIS_MOCK: Readonly<Record<Papel, Perfil>> = {
+  // Treinador mestre que também treina (mostra a troca Painel / Minha área).
   treinador: {
     id: 'mock-treinador',
     nome: 'Treinador Demo',
     email: 'treinador@exemplo.test',
     papel: 'treinador',
+    admin: true,
+    alunoId: 'mock-aluno',
+    ativo: true,
   },
   aluno: {
     id: 'mock-aluno',
@@ -49,7 +53,12 @@ export abstract class AuthFacade {
   /** Entrou com o Google, mas o e-mail não tem convite: vai para /acesso-negado. */
   readonly semAcesso = this._semAcesso.asReadonly();
   readonly sessao = this._sessao.asReadonly();
+  /** Papel principal (área inicial). Para saber se pode entrar numa área, use `ehTreinador`/`ehAluno`. */
   readonly papel = computed<Papel | null>(() => this._perfil()?.papel ?? null);
+  readonly ehTreinador = computed(() => temPapel(this._perfil(), 'treinador'));
+  readonly ehAluno = computed(() => temPapel(this._perfil(), 'aluno'));
+  /** Treinador mestre: altera todos os alunos e gerencia treinadores. */
+  readonly ehAdmin = computed(() => this.ehTreinador() && !!this._perfil()?.admin);
   /** Logado E com papel. */
   readonly autenticado = computed(() => this._perfil() !== null);
   readonly iniciais = computed(() => iniciais(this._perfil()?.nome ?? ''));

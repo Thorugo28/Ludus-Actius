@@ -46,6 +46,16 @@ describe('AuthRepository', () => {
       papel: 'aluno',
       alunoId: 'a1',
       ativo: false,
+      admin: false,
+    });
+    // Treinador mestre que também é aluno.
+    fake.responder('rpc:meu_acesso', {
+      data: [{ ...linha, papel: 'treinador', treinador: true, admin: true }],
+    });
+    expect(await repo.meuAcesso()).toMatchObject({
+      papel: 'treinador',
+      alunoId: 'a1',
+      admin: true,
     });
     fake.responder('rpc:meu_acesso', { data: [{ ...linha, papel: null }] });
     expect(await repo.meuAcesso()).toBeNull();

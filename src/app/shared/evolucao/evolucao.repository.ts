@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { AuthFacade } from '@core/auth/auth.facade';
 import { SUPABASE_CLIENT } from '@core/supabase/supabase.client';
 import { DadosEvolucao, MarcaE1rm, NovaMarcaManual } from './evolucao.types';
 import { LinhaMarcaE1rm, LinhaSemanaHistorico, paraMarca, paraRegistros } from './evolucao.mapper';
@@ -28,16 +29,19 @@ export abstract class EvolucaoRepository {
 @Injectable()
 export class EvolucaoSupabaseRepository extends EvolucaoRepository {
   private readonly client = inject(SUPABASE_CLIENT);
+  private readonly auth = inject(AuthFacade);
 
   async buscar(alunoId: string | null): Promise<DadosEvolucao> {
     let semanas = this.client.from('semanas').select(SELECT_HISTORICO);
     let marcas = this.client.from('marcas_1rm').select(SELECT_MARCA);
-    if (alunoId) {
-      semanas = semanas.eq('aluno_id', alunoId);
-      marcas = marcas.eq('aluno_id', alunoId);
-    } else {
-      semanas = semanas.not('publicada_em', 'is', null);
+    // Aluno logado: só as publicadas, e só as dele (o treinador que também é aluno
+    // enxerga pelo RLS os outros alunos).
+    const filtro = alunoId ?? this.auth.perfil()?.alunoId ?? null;
+    if (filtro) {
+      semanas = semanas.eq('aluno_id', filtro);
+      marcas = marcas.eq('aluno_id', filtro);
     }
+    if (!alunoId) semanas = semanas.not('publicada_em', 'is', null);
     const [s, m] = await Promise.all([
       semanas.order('numero'),
       marcas.order('data').order('criado_em'),

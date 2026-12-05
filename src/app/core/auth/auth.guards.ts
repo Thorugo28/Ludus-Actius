@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, CanMatchFn, Router, UrlTree } from '@angular/router';
 import { PARAM_VOLTA, ROTAS } from '../routing/route-paths';
 import { AuthFacade } from './auth.facade';
-import { Papel } from './auth.types';
+import { Papel, temPapel } from './auth.types';
 
 /**
  * Guards são conveniência de navegação, NÃO proteção (CLAUDE.md, regra 9).
@@ -28,15 +28,20 @@ export const authGuard: CanActivateFn = (_rota, estado): boolean | UrlTree => {
   });
 };
 
-/** Papel errado vai para a área certa do seu papel. */
+/** Sem o papel da área vai para a área do seu papel principal (a conta pode ter os dois). */
 export function papelGuard(papel: Papel): CanActivateFn {
   return (): boolean | UrlTree => {
-    const atual = inject(AuthFacade).papel();
-    if (atual === papel) return true;
+    const auth = inject(AuthFacade);
+    if (temPapel(auth.perfil(), papel)) return true;
+    const atual = auth.papel();
     const router = inject(Router);
     return router.parseUrl(atual ? areaDoPapel(atual) : ROTAS.entrar);
   };
 }
+
+/** Só o treinador mestre (tela de treinadores). Os outros voltam para a lista de alunos. */
+export const adminGuard: CanActivateFn = (): boolean | UrlTree =>
+  inject(AuthFacade).ehAdmin() ? true : inject(Router).parseUrl(ROTAS.painel.alunos);
 
 /** Usuário logado que abre /entrar vai direto para sua área. */
 export const anonGuard: CanMatchFn = (): boolean | UrlTree => {

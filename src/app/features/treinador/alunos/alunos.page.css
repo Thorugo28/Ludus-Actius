@@ -11,7 +11,7 @@
 
 @media (min-width: 37.5em) {
   .filtros {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 14rem) minmax(0, 14rem);
   }
 }
 

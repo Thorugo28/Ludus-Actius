@@ -1,0 +1,78 @@
+<la-page-header
+  titulo="Treinadores"
+  subtitulo="Quem entra no painel. O treinador mestre altera todos os alunos; os outros, só os seus."
+>
+  <button acao mat-flat-button type="button" (click)="abrir()">
+    <mat-icon aria-hidden="true">person_add</mat-icon>
+    Novo treinador
+  </button>
+</la-page-header>
+
+@if (estado.error(); as erro) {
+  <la-error-retry [erro]="erro" (tentarDeNovo)="carregar()" />
+} @else if (estado.data(); as lista) {
+  <div class="table-wrap">
+    <table class="table table-cartoes" aria-label="Treinadores">
+      <thead>
+        <tr>
+          <th scope="col">Treinador</th>
+          <th scope="col">Acesso</th>
+          <th scope="col">Alunos</th>
+          <th scope="col"><span class="visually-hidden">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of lista; track t.email) {
+          <tr>
+            <td class="principal">
+              <span class="nome">{{ t.nome }}{{ ehVoce(t) ? ' (você)' : '' }}</span>
+              <span class="secundario">{{ t.email }}</span>
+            </td>
+            <td data-rotulo="Acesso">
+              <span class="chips">
+                @if (t.admin) {
+                  <la-status-chip texto="Treinador mestre" tom="info" icone="shield_person" />
+                } @else {
+                  <la-status-chip texto="Treinador" icone="sports" />
+                }
+                @if (!t.perfilId) {
+                  <la-status-chip texto="Ainda não entrou" tom="aviso" icone="schedule" />
+                }
+              </span>
+            </td>
+            <td data-rotulo="Alunos">
+              @if (t.alunos > 0) {
+                <a [routerLink]="rotas.alunos">{{ t.alunos }}</a>
+              } @else {
+                <span class="secundario">0</span>
+              }
+            </td>
+            <td class="td-actions sem-rotulo">
+              <button mat-button type="button" (click)="abrir(t)">
+                <mat-icon aria-hidden="true">edit</mat-icon>
+                Editar
+              </button>
+              @if (!ehVoce(t)) {
+                <button
+                  mat-button
+                  type="button"
+                  [attr.aria-label]="'Remover ' + t.nome"
+                  (click)="remover(t)"
+                >
+                  <mat-icon aria-hidden="true">person_remove</mat-icon>
+                  Remover
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="secundario rodape">
+    Para trocar o responsável por um aluno, abra o aluno e use "Editar dados". Quem ainda não entrou
+    com o Google não pode ser responsável.
+  </p>
+} @else {
+  <la-skeleton [quantidade]="3" rotulo="Carregando treinadores…" />
+}

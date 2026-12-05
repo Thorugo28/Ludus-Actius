@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideAuthFake } from '@testing/auth-fake';
 import { provideSupabaseFake, SupabaseFake } from '@testing/supabase-fake';
 import {
   InformacoesRepository,
@@ -313,5 +314,48 @@ describe('repositórios do aluno (Supabase)', () => {
       expect(separarRecomendacoes('a\r\n 3 - b ')).toEqual(['a', 'b']);
       expect(marcasAtuais([])).toEqual([]);
     });
+  });
+});
+
+describe('repositórios do aluno com o id do aluno logado (treinador que também é aluno)', () => {
+  let fake: SupabaseFake;
+
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    const s = provideSupabaseFake();
+    fake = s.fake;
+    TestBed.configureTestingModule({
+      providers: [s.provider, provideAuthFake('treinador').provider],
+    });
+  });
+
+  it('semana atual filtra pelo aluno', async () => {
+    fake.responder('semanas', { data: null });
+    await TestBed.inject(TreinoRepository).buscarSemanaAtual();
+    expect(fake.ultima('semanas')!.metodos).toContainEqual(['eq', ['aluno_id', 'mock-aluno']]);
+  });
+
+  it('informações: recomendações pela função do banco e marcas só do aluno', async () => {
+    fake.responder('rpc:recomendacoes_do_aluno', { data: '1- Respeite o RPE' });
+    fake.responder('marcas_1rm', {
+      data: [{ levantamento: 'supino', carga_kg: 120, reps: 1, e1rm_kg: 120 }],
+    });
+    const info = await TestBed.inject(InformacoesRepository).buscar();
+    expect(info.recomendacoes).toEqual(['Respeite o RPE']);
+    expect(info.marcas).toHaveLength(1);
+    expect(fake.ultima('rpc:recomendacoes_do_aluno')!.metodos[0]).toEqual([
+      'rpc',
+      [{ p_aluno_id: 'mock-aluno' }],
+    ]);
+    expect(fake.ultima('marcas_1rm')!.metodos).toContainEqual(['eq', ['aluno_id', 'mock-aluno']]);
+
+    fake.responder('rpc:recomendacoes_do_aluno', { data: null });
+    fake.responder('marcas_1rm', { data: [] });
+    expect(await TestBed.inject(InformacoesRepository).buscar()).toEqual({
+      recomendacoes: [],
+      marcas: [],
+    });
+    fake.responder('rpc:recomendacoes_do_aluno', { error: { code: 'x' } });
+    await expect(TestBed.inject(InformacoesRepository).buscar()).rejects.toBeTruthy();
   });
 });

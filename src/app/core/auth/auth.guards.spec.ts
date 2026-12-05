@@ -10,7 +10,7 @@ import {
   UrlTree,
 } from '@angular/router';
 import { provideAuthFake } from '@testing/auth-fake';
-import { anonGuard, areaDoPapel, authGuard, papelGuard } from './auth.guards';
+import { adminGuard, anonGuard, areaDoPapel, authGuard, papelGuard } from './auth.guards';
 import { Papel } from './auth.types';
 
 function configurar(papel: Papel | null): void {
@@ -68,6 +68,17 @@ describe('papelGuard', () => {
     );
   });
 
+  it('treinador que também é aluno entra nas duas áreas; treinador comum só no painel', () => {
+    const { fake, provider } = provideAuthFake('treinador');
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provider] });
+    const aluno = papelGuard('aluno');
+    expect(TestBed.runInInjectionContext(() => aluno(rota, estado('/app')))).toBe(true);
+    fake.comoPerfil({ id: 't2', nome: 'T', email: 't@x.test', papel: 'treinador' });
+    expect(serializar(TestBed.runInInjectionContext(() => aluno(rota, estado('/app'))))).toBe(
+      '/painel/alunos',
+    );
+  });
+
   it('sem papel manda para o login', () => {
     configurar(null);
     const guard = papelGuard('aluno');
@@ -95,5 +106,21 @@ describe('anonGuard', () => {
       anonGuard({} as Route, segmentos, {} as PartialMatchRouteSnapshot),
     );
     expect(serializar(resultado)).toBe('/painel/alunos');
+  });
+});
+
+describe('adminGuard', () => {
+  it('só o treinador mestre passa', () => {
+    const { fake, provider } = provideAuthFake('treinador');
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provider] });
+    expect(
+      TestBed.runInInjectionContext(() => adminGuard(rota, estado('/painel/treinadores'))),
+    ).toBe(true);
+    fake.comoPerfil({ id: 't2', nome: 'T', email: 't@x.test', papel: 'treinador' });
+    expect(
+      serializar(
+        TestBed.runInInjectionContext(() => adminGuard(rota, estado('/painel/treinadores'))),
+      ),
+    ).toBe('/painel/alunos');
   });
 });

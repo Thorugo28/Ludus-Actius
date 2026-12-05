@@ -769,17 +769,23 @@ export type Database = {
       };
       treinadores_autorizados: {
         Row: {
+          admin: boolean;
           criado_em: string;
           email: string;
+          nome: string | null;
         };
         ComputedFields: never;
         Insert: {
+          admin?: boolean;
           criado_em?: string;
           email: string;
+          nome?: string | null;
         };
         Update: {
+          admin?: boolean;
           criado_em?: string;
           email?: string;
+          nome?: string | null;
         };
         Relationships: [];
       };
@@ -826,16 +832,19 @@ export type Database = {
     Views: {
       alunos_painel: {
         Row: {
-          ativo: boolean | null;
+          ativo: boolean;
           categoria: string | null;
-          criado_em: string | null;
+          criado_em: string;
           desativado_em: string | null;
-          email_convite: string | null;
-          id: string | null;
-          nome: string | null;
+          email_convite: string;
+          id: string;
+          nome: string;
           observacoes: string | null;
           peso_corporal: number | null;
+          pode_alterar: boolean | null;
           semanas_sem_feedback: number | null;
+          treinador_id: string;
+          treinador_nome: string | null;
           ultima_semana_id: string | null;
           ultima_semana_numero: number | null;
           ultimo_incomodo: string | null;
@@ -843,7 +852,15 @@ export type Database = {
           vinculado: boolean | null;
         };
         ComputedFields: never;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'alunos_treinador_id_fkey';
+            columns: ['treinador_id'];
+            isOneToOne: false;
+            referencedRelation: 'perfis';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       exercicios_usados: {
         Row: {
@@ -879,24 +896,34 @@ export type Database = {
         Returns: Json;
       };
       juntar_exercicios: {
-        Args: {
-          p_levantamento_base?: string;
-          p_nome_principal: string;
-          p_nomes: string[];
-        };
+        Args: { p_levantamento_base?: string; p_nome_principal: string; p_nomes: string[] };
         Returns: string;
+      };
+      listar_treinadores: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          admin: boolean;
+          alunos: number;
+          criado_em: string;
+          email: string;
+          nome: string;
+          perfil_id: string;
+        }[];
       };
       meu_acesso: {
         Args: Record<PropertyKey, never>;
         Returns: {
+          admin: boolean;
           aluno_id: string;
           ativo: boolean;
           email: string;
           nome: string;
           papel: string;
           perfil_id: string;
+          treinador: boolean;
         }[];
       };
+      recomendacoes_do_aluno: { Args: { p_aluno_id: string }; Returns: string };
       registrar_exercicio: {
         Args: {
           p_alterar_intervalo?: boolean;
@@ -904,6 +931,11 @@ export type Database = {
           p_intervalo_texto?: string;
           p_nao_feito?: boolean;
         };
+        Returns: undefined;
+      };
+      remover_treinador: { Args: { p_email: string }; Returns: undefined };
+      salvar_treinador: {
+        Args: { p_admin?: boolean; p_email: string; p_nome?: string };
         Returns: undefined;
       };
     };
@@ -930,9 +962,7 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R;
@@ -955,9 +985,7 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I;
     }
@@ -979,9 +1007,7 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U;
     }
@@ -1003,9 +1029,7 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
     ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
@@ -1019,9 +1043,7 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
     ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]

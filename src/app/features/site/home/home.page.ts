@@ -9,7 +9,7 @@ import { ContatoSecaoComponent } from './components/contato-secao.component';
 
 /**
  * Home do site público, página única como a POC aprovada pelo Miguel: hero, Como funciona,
- * Conheça-nos (#sobre) e Faça parte (#contato). Regra do CREF: nunca citar treinador por
+ * Faça parte (#contato). O Conheça-nos saiu a pedido do Miguel (05/12/2026). Regra do CREF: nunca citar treinador por
  * nome, só "Equipe Ludus".
  */
 @Component({
@@ -46,7 +46,7 @@ export class HomePage {
 
   constructor() {
     // A rolagem mora no .conteudo do site-layout (não na janela), então o anchorScrolling do
-    // router não alcança: rola até a seção pedida no fragmento (#sobre, #contato).
+    // router não alcança: rola até a seção pedida no fragmento (#contato).
     afterRenderEffect(() => {
       const id = this.fragmento();
       if (id) this.documento.getElementById(id)?.scrollIntoView?.({ block: 'start' });

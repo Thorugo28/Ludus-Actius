@@ -297,17 +297,13 @@ export class AcompanhamentoSupabaseRepository extends AcompanhamentoRepository {
     return ((data ?? []) as unknown as LinhaSemana[]).map(paraSemanaDetalhe);
   }
 
+  /** A específica do aluno ou, sem ela, a geral do treinador responsável (função no banco). */
   async buscarRecomendacoes(alunoId: string): Promise<string | null> {
-    const { data, error } = await this.client
-      .from('conteudo_referencia')
-      .select('aluno_id, conteudo, atualizado_em')
-      .eq('tipo', 'recomendacoes')
-      .or(`aluno_id.eq.${alunoId},aluno_id.is.null`)
-      .order('atualizado_em', { ascending: false });
+    const { data, error } = await this.client.rpc('recomendacoes_do_aluno', {
+      p_aluno_id: alunoId,
+    });
     if (error) throw error;
-    const linhas = data ?? [];
-    const escolhida = linhas.find((l) => l.aluno_id === alunoId) ?? linhas.find((l) => !l.aluno_id);
-    return escolhida?.conteudo.trim() || null;
+    return data?.trim() || null;
   }
 
   async salvarComentario(diaId: string, comentario: string | null): Promise<void> {

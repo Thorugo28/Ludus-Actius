@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { AuthFacade } from '@core/auth/auth.facade';
 import { SUPABASE_CLIENT } from '@core/supabase/supabase.client';
 import { InformacoesAluno, Levantamento, Marca1rm } from '@shared/types/treino';
 import { e1rmDeMarca } from '@shared/utils/e1rm';
@@ -55,19 +56,36 @@ export function marcasAtuais(linhas: readonly LinhaMarca[]): Marca1rm[] {
 @Injectable()
 export class InformacoesSupabaseRepository extends InformacoesRepository {
   private readonly client = inject(SUPABASE_CLIENT);
+  private readonly auth = inject(AuthFacade);
 
   async buscar(): Promise<InformacoesAluno> {
+    // Com o id do aluno (sempre, no login real) a consulta não depende de o RLS
+    // devolver só o que é dele: o treinador que também é aluno lê bem mais.
+    const alunoId = this.auth.perfil()?.alunoId;
+    return alunoId ? this.buscarDoAluno(alunoId) : this.buscarPeloRls();
+  }
+
+  private async buscarDoAluno(alunoId: string): Promise<InformacoesAluno> {
+    const [recomendacoes, marcas] = await Promise.all([
+      this.client.rpc('recomendacoes_do_aluno', { p_aluno_id: alunoId }),
+      this.consultaMarcas().eq('aluno_id', alunoId),
+    ]);
+    if (recomendacoes.error) throw recomendacoes.error;
+    if (marcas.error) throw marcas.error;
+    return {
+      recomendacoes: recomendacoes.data ? separarRecomendacoes(recomendacoes.data) : [],
+      marcas: marcasAtuais((marcas.data ?? []) as LinhaMarca[]),
+    };
+  }
+
+  private async buscarPeloRls(): Promise<InformacoesAluno> {
     const [recomendacoes, marcas] = await Promise.all([
       this.client
         .from('conteudo_referencia')
         .select('aluno_id, conteudo')
         .eq('tipo', 'recomendacoes')
         .order('atualizado_em', { ascending: false }),
-      this.client
-        .from('marcas_1rm')
-        .select('levantamento, carga_kg, reps, e1rm_kg')
-        .order('data', { ascending: false })
-        .order('criado_em', { ascending: false }),
+      this.consultaMarcas(),
     ]);
     if (recomendacoes.error) throw recomendacoes.error;
     if (marcas.error) throw marcas.error;
@@ -79,5 +97,13 @@ export class InformacoesSupabaseRepository extends InformacoesRepository {
       recomendacoes: escolhida ? separarRecomendacoes(escolhida.conteudo) : [],
       marcas: marcasAtuais((marcas.data ?? []) as LinhaMarca[]),
     };
+  }
+
+  private consultaMarcas() {
+    return this.client
+      .from('marcas_1rm')
+      .select('levantamento, carga_kg, reps, e1rm_kg')
+      .order('data', { ascending: false })
+      .order('criado_em', { ascending: false });
   }
 }

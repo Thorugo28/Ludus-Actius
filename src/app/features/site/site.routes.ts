@@ -3,8 +3,8 @@ import { Router, Routes } from '@angular/router';
 import { SECOES_SITE } from '@core/routing/route-paths';
 
 /**
- * Site público (sem login). Página única, como a POC aprovada pelo Miguel: /sobre e /contato
- * continuam valendo e levam à seção da home (#sobre, #contato).
+ * Site público (sem login). Página única, como a POC aprovada pelo Miguel. Endereços antigos:
+ * /contato leva à seção Faça parte (#contato); /sobre (o Conheça-nos saiu) leva à home.
  */
 export const SITE_ROUTES: Routes = [
   {
@@ -14,7 +14,8 @@ export const SITE_ROUTES: Routes = [
   },
   {
     path: 'sobre',
-    redirectTo: () => inject(Router).createUrlTree(['/'], { fragment: SECOES_SITE.sobre }),
+    redirectTo: '/',
+    pathMatch: 'full',
   },
   {
     path: 'contato',

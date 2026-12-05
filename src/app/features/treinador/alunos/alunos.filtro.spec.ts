@@ -17,6 +17,9 @@ function aluno(p: Partial<AlunoPainel>): AlunoPainel {
     semanasSemFeedback: 0,
     ultimoIncomodo: null,
     ultimaSemana: null,
+    treinadorId: 't1',
+    treinadorNome: 'Treinador Um',
+    podeAlterar: true,
     ...p,
   };
 }
@@ -27,7 +30,7 @@ const lista = [
   aluno({ nome: 'Bia', ultimoIncomodo: 'x' }),
   aluno({ nome: 'Caio', vinculado: false, email: 'caio@exemplo.test' }),
   aluno({ nome: 'Duda', ativo: false, ultimoIncomodo: 'x' }),
-  aluno({ nome: 'Édson' }),
+  aluno({ nome: 'Édson', treinadorId: 't2', treinadorNome: 'Outra Treinadora' }),
 ];
 const nomes = (l: AlunoPainel[]) => l.map((a) => a.nome);
 
@@ -52,5 +55,15 @@ describe('filtro da lista de alunos', () => {
     expect(nomes(filtrarAlunos(lista, { busca: 'edson', status: 'todos' }))).toEqual(['Édson']);
     expect(nomes(filtrarAlunos(lista, { busca: 'EXEMPLO', status: 'todos' }))).toEqual(['Caio']);
     expect(nomes(filtrarAlunos(lista, { busca: '93', status: 'todos' }))).toEqual(['Zé']);
+  });
+
+  it('só os meus (responsável) e busca pelo nome do responsável', () => {
+    expect(
+      nomes(filtrarAlunos(lista, { busca: '', status: 'todos', responsavel: 'meus' }, 't2')),
+    ).toEqual(['Édson']);
+    expect(
+      filtrarAlunos(lista, { busca: '', status: 'todos', responsavel: 'todos' }, 't2'),
+    ).toHaveLength(6);
+    expect(nomes(filtrarAlunos(lista, { busca: 'outra', status: 'todos' }))).toEqual(['Édson']);
   });
 });

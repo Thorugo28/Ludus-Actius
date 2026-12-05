@@ -1,7 +1,7 @@
 -- Testes do histórico e evolução (etapa 6, pgTAP). Rodar com: npx supabase test db
 -- Usa os usuários do seed.sql + a semana de exemplo (supabase/dev/semana-de-exemplo.sql).
 begin;
-select plan(22);
+select plan(23);
 
 create function pg_temp.entrar(p_uid uuid) returns void language plpgsql as $$
 begin
@@ -88,7 +88,10 @@ insert into public.treinadores_autorizados (email) values ('outro.treinador@exem
 insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
   ('00000000-0000-0000-0000-000000000000', '44444444-4444-4444-4444-444444444444', 'authenticated', 'authenticated', 'outro.treinador@exemplo.test', '{"name":"Outro"}', now(), now());
 select pg_temp.entrar('44444444-4444-4444-4444-444444444444');
-select is((select count(*)::int from public.marcas_1rm), 0, 'outro treinador não vê as marcas');
+select ok((select count(*) from public.marcas_1rm) > 0, 'treinador comum vê as marcas de todos');
+select throws_ok($$ insert into public.marcas_1rm (aluno_id, levantamento, carga_kg, reps, data, origem)
+  select id, 'supino', 100, 1, current_date, 'calculado' from public.alunos where email_convite = 'aluno@exemplo.test' $$,
+  '42501', null, 'treinador comum não grava marca em aluno de outro');
 select pg_temp.sair();
 
 select * from finish();

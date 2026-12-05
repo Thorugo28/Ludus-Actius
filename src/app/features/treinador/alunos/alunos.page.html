@@ -33,6 +33,21 @@
       }
     </select>
   </div>
+  <div>
+    <label class="rotulo" for="responsavel-alunos">Responsável</label>
+    <select
+      id="responsavel-alunos"
+      class="campo"
+      [value]="filtro.valores().responsavel"
+      (change)="onResponsavel($any($event.target).value)"
+    >
+      @for (o of opcoesResponsavel; track o.valor) {
+        <option [value]="o.valor" [selected]="o.valor === filtro.valores().responsavel">
+          {{ o.rotulo }}
+        </option>
+      }
+    </select>
+  </div>
 </div>
 
 @if (estado.error(); as erro) {
@@ -50,7 +65,7 @@
 } @else if (visiveis().length === 0) {
   <la-empty-state
     titulo="Nenhum aluno encontrado"
-    mensagem="Mude a busca ou a situação."
+    mensagem="Mude a busca, a situação ou o responsável."
     icone="search_off"
   >
     <button acao mat-stroked-button type="button" (click)="filtro.limpar()">Limpar filtros</button>
@@ -62,6 +77,7 @@
         <tr>
           <th scope="col">Aluno</th>
           <th scope="col">Situação</th>
+          <th scope="col">Responsável</th>
           <th scope="col">Último treino</th>
           <th scope="col">Semana atual</th>
           <th scope="col">Alertas</th>
@@ -82,6 +98,9 @@
             </td>
             <td data-rotulo="Situação">
               <la-situacao-chip [situacao]="situacaoDo(a)" />
+            </td>
+            <td data-rotulo="Responsável">
+              {{ a.treinadorNome ?? '—' }}
             </td>
             <td data-rotulo="Último treino">
               {{ a.ultimoTreino ? dataRelativa(a.ultimoTreino) : 'Nenhum ainda' }}
@@ -115,10 +134,14 @@
               </span>
             </td>
             <td class="td-actions sem-rotulo">
-              <a mat-button [routerLink]="rotas.importar(a.id)">
-                <mat-icon aria-hidden="true">upload_file</mat-icon>
-                Importar
-              </a>
+              @if (a.podeAlterar) {
+                <a mat-button [routerLink]="rotas.importar(a.id)">
+                  <mat-icon aria-hidden="true">upload_file</mat-icon>
+                  Importar
+                </a>
+              } @else {
+                <span class="secundario">Só leitura</span>
+              }
             </td>
           </tr>
         }

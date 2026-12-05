@@ -32,7 +32,7 @@ export class SiteLayoutComponent {
     }
   });
   protected readonly secoes = SECOES_SITE;
-  /** Link de seção só fica ativo na home com o mesmo fragmento (#sobre, #contato). */
+  /** Link de seção só fica ativo na home com o mesmo fragmento (#contato). */
   protected readonly ativoNaSecao: IsActiveMatchOptions = {
     paths: 'exact',
     fragment: 'exact',

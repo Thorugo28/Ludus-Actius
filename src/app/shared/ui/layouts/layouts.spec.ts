@@ -137,3 +137,40 @@ describe('PainelLayoutComponent', () => {
     expect(fake.sair).toHaveBeenCalled();
   });
 });
+
+describe('troca de área (treinador que também é aluno)', () => {
+  const desktop = {
+    provide: BreakpointObserver,
+    useValue: { observe: () => new BehaviorSubject({ matches: false, breakpoints: {} }) },
+  };
+
+  it('no painel: "Minha área" e, para o mestre, "Treinadores"', async () => {
+    const { fake, provider } = provideAuthFake('treinador');
+    const { fixture } = await render(PainelLayoutComponent, {
+      providers: [provider, provideRouter([{ path: '', component: Pagina }]), desktop],
+    });
+    expect(screen.getByRole('link', { name: /Minha área/ })).toHaveAttribute('href', '/app');
+    const nav = screen.getByRole('navigation', { name: 'Navegação do painel' });
+    expect(within(nav).getByRole('link', { name: /Treinadores/ })).toBeInTheDocument();
+
+    fake.comoPerfil({ id: 't2', nome: 'Comum', email: 't@x.test', papel: 'treinador' });
+    fixture.detectChanges();
+    expect(screen.queryByRole('link', { name: /Minha área/ })).toBeNull();
+    expect(within(nav).queryByRole('link', { name: /Treinadores/ })).toBeNull();
+  });
+
+  it('na área do aluno: "Painel do treinador" no menu da conta', async () => {
+    await render(AppLayoutComponent, {
+      providers: [
+        provideAuthFake('treinador').provider,
+        titulo,
+        provideRouter([{ path: '', component: Pagina }]),
+      ],
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Conta de Treinador Demo' }));
+    expect(await screen.findByRole('menuitem', { name: /Painel do treinador/ })).toHaveAttribute(
+      'href',
+      '/painel/alunos',
+    );
+  });
+});

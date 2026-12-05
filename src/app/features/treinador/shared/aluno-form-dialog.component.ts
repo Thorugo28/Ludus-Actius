@@ -1,14 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { AuthFacade } from '@core/auth/auth.facade';
 import { CAMPOS_PADRAO } from '@core/config/campos-padrao';
 import { ErrorAdapter } from '@core/errors/error-adapter';
 import { AlunosRepository } from '../data/alunos.repository';
-import { AlunoPainel, DadosAluno } from '../data/painel.types';
+import { AlunoPainel, DadosAluno, Treinador } from '../data/painel.types';
+import { TreinadoresRepository } from '../data/treinadores.repository';
 
 export interface AlunoFormDialogData {
   /** Ausente = novo aluno (convite). */
@@ -24,8 +27,8 @@ export function lerPesoCorporal(texto: string): number | null | undefined {
 }
 
 /**
- * Novo aluno (convite pelo e-mail Google) ou edição dos dados.
- * Grava pelo repositório e fecha com o aluno atualizado; erro (e-mail repetido) fica no diálogo.
+ * Novo aluno (convite pelo e-mail Google) ou edição dos dados. O treinador mestre também
+ * escolhe o responsável (treinador comum cadastra sempre para si). Grava pelo repositório e fecha com o aluno atualizado; erro (e-mail repetido) fica no diálogo.
  */
 @Component({
   selector: 'la-aluno-form-dialog',
@@ -35,6 +38,7 @@ export function lerPesoCorporal(texto: string): number | null | undefined {
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatSelectModule,
     ReactiveFormsModule,
   ],
   template: `
@@ -82,6 +86,17 @@ export function lerPesoCorporal(texto: string): number | null | undefined {
             }
           </mat-form-field>
         </div>
+        @if (escolheResponsavel) {
+          <mat-form-field>
+            <mat-label>Treinador responsável</mat-label>
+            <mat-select formControlName="treinadorId">
+              @for (t of treinadores(); track t.email) {
+                <mat-option [value]="t.perfilId">{{ t.nome }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>Só o responsável (e o treinador mestre) altera o treino do aluno.</mat-hint>
+          </mat-form-field>
+        }
         <mat-form-field>
           <mat-label>Observações</mat-label>
           <textarea matInput formControlName="observacoes" rows="3"></textarea>
@@ -122,14 +137,20 @@ export function lerPesoCorporal(texto: string): number | null | undefined {
   providers: [CAMPOS_PADRAO],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AlunoFormDialogComponent {
+export class AlunoFormDialogComponent implements OnInit {
   private readonly repo = inject(AlunosRepository);
+  private readonly treinadoresRepo = inject(TreinadoresRepository);
+  private readonly auth = inject(AuthFacade);
   private readonly ref = inject<MatDialogRef<AlunoFormDialogComponent, AlunoPainel>>(MatDialogRef);
   protected readonly aluno = inject<AlunoFormDialogData>(MAT_DIALOG_DATA, { optional: true })
     ?.aluno;
   protected readonly editando = !!this.aluno;
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
+  /** Só o treinador mestre escolhe o responsável. */
+  protected readonly escolheResponsavel = this.auth.ehAdmin();
+  /** Quem pode ser responsável: treinadores que já entraram no portal. */
+  protected readonly treinadores = signal<Treinador[]>([]);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     nome: [this.aluno?.nome ?? '', Validators.required],
@@ -140,7 +161,21 @@ export class AlunoFormDialogComponent {
       (c: { value: string }) => (lerPesoCorporal(c.value) === undefined ? { peso: true } : null),
     ],
     observacoes: [this.aluno?.observacoes ?? ''],
+    treinadorId: [this.aluno?.treinadorId ?? this.auth.perfil()?.id ?? ''],
   });
+
+  ngOnInit(): void {
+    if (this.escolheResponsavel) void this.carregarTreinadores();
+  }
+
+  private async carregarTreinadores(): Promise<void> {
+    try {
+      const lista = await this.treinadoresRepo.listar();
+      this.treinadores.set(lista.filter((t) => t.perfilId !== null));
+    } catch (e) {
+      this.erro.set(ErrorAdapter.adapt(e).userMessage);
+    }
+  }
 
   protected emailMudou(): boolean {
     return this.form.controls.email.value.trim().toLowerCase() !== this.aluno?.email;
@@ -158,6 +193,7 @@ export class AlunoFormDialogComponent {
       categoria: v.categoria,
       pesoCorporal: lerPesoCorporal(v.peso) ?? null,
       observacoes: v.observacoes,
+      ...(this.escolheResponsavel && v.treinadorId ? { treinadorId: v.treinadorId } : {}),
     };
     this.salvando.set(true);
     this.erro.set(null);

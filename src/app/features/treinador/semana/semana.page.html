@@ -39,17 +39,26 @@
       {{ state.totais().feedbacks }}
       {{ state.totais().feedbacks === 1 ? 'feedback' : 'feedbacks' }}
     </span>
-    <button
-      mat-stroked-button
-      type="button"
-      class="publicar"
-      [disabled]="state.publicando() || (!s.publicadaEm && !s.alunoAtivo)"
-      (click)="alternarPublicacao()"
-    >
-      <mat-icon aria-hidden="true">{{ s.publicadaEm ? 'visibility_off' : 'publish' }}</mat-icon>
-      {{ s.publicadaEm ? 'Voltar para rascunho' : 'Publicar semana' }}
-    </button>
+    @if (state.podeAlterar()) {
+      <button
+        mat-stroked-button
+        type="button"
+        class="publicar"
+        [disabled]="state.publicando() || (!s.publicadaEm && !s.alunoAtivo)"
+        (click)="alternarPublicacao()"
+      >
+        <mat-icon aria-hidden="true">{{ s.publicadaEm ? 'visibility_off' : 'publish' }}</mat-icon>
+        {{ s.publicadaEm ? 'Voltar para rascunho' : 'Publicar semana' }}
+      </button>
+    }
   </div>
+
+  @if (!state.podeAlterar()) {
+    <p class="aviso-leitura" role="note">
+      <mat-icon aria-hidden="true">visibility</mat-icon>
+      Só leitura: só o treinador responsável por este aluno altera a semana.
+    </p>
+  }
 
   @if (s.ciclo?.objetivos; as objetivos) {
     <p class="objetivos"><strong>Objetivos do ciclo:</strong> {{ objetivos }}</p>
@@ -70,6 +79,7 @@
       <la-dia-painel
         [dia]="d"
         [salvando]="state.salvandoComentario().has(d.id)"
+        [somenteLeitura]="!state.podeAlterar()"
         (salvarComentario)="onComentario(d.id, $event)"
         (ajustar)="onAjustar($event)"
         (adicionar)="onAdicionar(d.id)"

@@ -47,6 +47,7 @@ export class AuthRepository {
       papel,
       alunoId: linha.aluno_id,
       ativo: linha.ativo ?? true,
+      admin: papel === 'treinador' && linha.admin === true,
     };
   }
 

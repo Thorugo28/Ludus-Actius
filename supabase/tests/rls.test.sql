@@ -1,7 +1,7 @@
 -- Testes de RLS e regras de acesso (pgTAP). Rodar com: npx supabase test db
 -- Usa os usuários do seed.sql + a semana de exemplo (supabase/dev/semana-de-exemplo.sql).
 begin;
-select plan(31);
+select plan(32);
 
 -- Helpers: "entrar" como um usuário.
 create function pg_temp.entrar(p_uid uuid) returns void language plpgsql as $$
@@ -66,8 +66,10 @@ select pg_temp.sair();
 
 -- ---------- Outro treinador ----------
 select pg_temp.entrar('44444444-4444-4444-4444-444444444444');
-select is((select count(*) from public.alunos)::int, 1, 'treinador vê só os próprios alunos');
-select is((select count(*) from public.series_realizadas)::int, 0, 'treinador não vê séries de aluno de outro');
+select is((select count(*) from public.alunos)::int, 3, 'treinador comum vê todos os alunos');
+select ok((select count(*) from public.series_realizadas) > 0, 'treinador comum lê as séries de aluno de outro');
+update public.exercicios_prescritos set carga_kg = 1 where nome_original = 'Supino reto';
+select is((select count(*) from public.exercicios_prescritos where carga_kg = 1)::int, 0, 'treinador comum não altera a prescrição de aluno de outro');
 select pg_temp.sair();
 
 -- ---------- Aluno de outro treinador ----------
