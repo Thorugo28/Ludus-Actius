@@ -1,17 +1,19 @@
 // Deploy na Cloudflare (Workers com static assets). Passo a passo: docs/deploy-cloudflare.md.
-// Só arquivos estáticos: não há código de Worker; o roteamento da SPA fica com o Angular.
+// Arquivos estáticos + um Worker mínimo (worker/index.js) que só atende rotas da SPA.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Tem que ser igual ao nome do Worker criado no painel da Cloudflare.
   "name": "ludus-actius",
   "compatibility_date": "2026-12-01",
+  "main": "worker/index.js",
   "assets": {
-    // Saída do `npm run build` (@angular/build:application, configuração production).
+    // Saída do `npm run build` (@angular/build:application, outputMode static).
     "directory": "./dist/ludus-actius/browser",
-    // Rota que não é arquivo (/app/treino, /painel/alunos/...) devolve index.html com 200.
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    // /privacidade serve privacidade/index.html sem redirecionar para /privacidade/.
+    "html_handling": "drop-trailing-slash",
   },
   "observability": {
-    "enabled": true
-  }
+    "enabled": true,
+  },
 }

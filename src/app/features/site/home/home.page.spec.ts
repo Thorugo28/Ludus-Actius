@@ -35,6 +35,17 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
   });
 
+  it('explica o portal e leva às páginas legais (verificação do Google)', async () => {
+    await render(HomePage, { providers: [provideRouter([])] });
+    expect(screen.getByRole('heading', { name: 'Portal Ludus Actius' })).toBeInTheDocument();
+    expect(screen.getByText(/O Ludus Actius é o portal da consultoria/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Política de privacidade' })).toHaveAttribute(
+      'href',
+      '/privacidade',
+    );
+    expect(screen.getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', '/termos');
+  });
+
   it('nunca cita treinador por nome (regra do CREF)', async () => {
     const { container } = await render(HomePage, { providers: [provideRouter([])] });
     expect(container.textContent).not.toMatch(/Miguel|Guilherme|Pita|Gortz/i);

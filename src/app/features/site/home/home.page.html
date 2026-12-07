@@ -37,7 +37,23 @@
   </div>
 </section>
 
-<section [id]="secoes.contato" class="secao" aria-labelledby="contato-titulo">
+<section class="secao" aria-labelledby="portal-titulo">
+  <div class="faixa">
+    <h2 id="portal-titulo" class="titulo-secao">Portal Ludus Actius</h2>
+    <p class="texto-secao">
+      O Ludus Actius é o portal da consultoria. Os alunos entram com a conta Google para ver o
+      treino da semana, registrar cargas, repetições e feedback de cada sessão e acompanhar o
+      histórico e a evolução. A Equipe Ludus usa o painel para publicar e ajustar os treinos.
+    </p>
+    <p class="texto-secao">
+      O login com o Google serve só para identificar você: usamos apenas nome, e-mail e foto do
+      perfil. Saiba mais na <a [routerLink]="rotas.privacidade">Política de privacidade</a> e nos
+      <a [routerLink]="rotas.termos">Termos de uso</a>.
+    </p>
+  </div>
+</section>
+
+<section [id]="secoes.contato" class="secao faixa-cinza" aria-labelledby="contato-titulo">
   <div class="faixa">
     <la-contato-secao [canais]="canais" />
   </div>

@@ -1,12 +1,14 @@
 # Deploy na Cloudflare (etapa 8)
 
-O portal é só arquivos estáticos (Angular) servidos pela Cloudflare como **Worker com static assets**, com build automático a cada push na `main`. O banco e o login ficam no Supabase. Custo: só o domínio `ludusactius.com.br`.
+O portal é só arquivos estáticos (Angular) servidos pela Cloudflare como **Worker com static assets** (mais um Worker mínimo para as rotas da SPA), com build automático a cada push na `main`. O banco e o login ficam no Supabase. Custo: só o domínio `ludusactius.com.br`.
 
 O que está no repositório para isso:
 
 | Arquivo | Para quê |
 | --- | --- |
-| `wrangler.jsonc` | Nome do Worker (`ludus-actius`), pasta publicada (`dist/ludus-actius/browser`) e fallback de SPA (`not_found_handling: single-page-application`) |
+| `wrangler.jsonc` | Nome do Worker (`ludus-actius`), pasta publicada (`dist/ludus-actius/browser`), `html_handling: drop-trailing-slash` e o Worker `worker/index.js` |
+| `worker/index.js` | Só roda quando o pedido não é arquivo do build: rota da SPA (`/entrar`, `/app/...`, `/painel/...`) recebe a casca `index.csr.html` com 200; arquivo inexistente (`.js` antigo) recebe 404 |
+| `src/app/app.routes.server.ts` | Páginas **pré-renderizadas** no build (`outputMode: static`): `/`, `/privacidade` e `/termos` saem como HTML pronto, legível sem JavaScript (exigência da verificação de marca do Google, 07/12/2026). Página pública nova entra nessa lista |
 | `.node-version` | Node 24 no build da Cloudflare (o Angular 22 pede 22.22+ ou 24.15+) |
 | `src/environments/environment.prod.ts` | URL e chave **publishable** do Supabase de produção (o projeto do Victor; ver passo 4) |
 
@@ -43,7 +45,8 @@ HTTPS é automático. Confira em **SSL/TLS** que o modo está em *Full* ou *Full
 ## 3. Conferir o site no ar
 
 - `https://ludusactius.com.br` abre a home; `https://ludusactius.com.br/contato` leva à seção Faça parte (`/sobre`, endereço antigo, volta para a home).
-- Recarregar numa rota interna (ex.: `/entrar`) não dá 404 (fallback de SPA).
+- Recarregar numa rota interna (ex.: `/entrar`) não dá 404 (Worker devolve a casca da SPA).
+- `curl -s https://ludusactius.com.br/privacidade | grep "Quem é o responsável"` acha o texto (página pré-renderizada, sem depender de JavaScript).
 - O login com Google só volta para o domínio depois dos ajustes do passo 4.
 
 ## 4. Supabase de produção

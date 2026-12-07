@@ -16,7 +16,7 @@ Guia para quem (pessoa ou agente) for trabalhar no front-end do portal da consul
 - **Etapa 7 (site público) em código** desde 04/12/2026: home de página única igual à POC aprovada pelo Miguel (hero, Como funciona, Faça parte `#contato`); o Conheça-nos saiu em 05/12/2026 a pedido do Miguel. `/contato` leva à seção e `/sobre` volta para a home. Contatos (WhatsApp, Instagram, e-mail) só em `features/site/contato/contato-site.ts` (`null` = "Em breve"). Regra do CREF: nunca citar treinador por nome no site, só "Equipe Ludus" (há teste).
 - **Etapa 8 (deploy) preparada** em 05/12/2026: Cloudflare Workers com static assets (`wrangler.jsonc`, `.node-version`), domínio `ludusactius.com.br`. Passo a passo em `docs/deploy-cloudflare.md`. Produção usa o **mesmo projeto Supabase do Victor** (`environment.prod.ts` = `environment.ts`): `npm start` grava no banco de produção; para testar sem dados reais, `npm run start:demo`.
 - **Papéis (05/12/2026, pedido do Miguel)**: migration `20261207120000_papeis_admin_responsavel.sql`. Treinador mestre (`treinadores_autorizados.admin`) vê e altera todos os alunos e gerencia treinadores em `/painel/treinadores`; treinador comum vê todos e só altera os alunos dos quais é o responsável (`alunos.treinador_id`, só o mestre troca). Uma conta pode ser treinador e aluno ("Minha área" / "Painel do treinador"). RLS: `private.acesso_aluno()` devolve `treinador` (altera), `leitor`, `aluno`, `aluno_inativo`. Testes em `supabase/tests/papeis.test.sql`.
-- **Páginas legais (07/12/2026)**: `/privacidade` e `/termos` (exigidas pelo Google para tirar o login OAuth de "Teste"), links no rodapé do site. Texto é RASCUNHO para revisão jurídica do Miguel; dados do controlador (nome, CNPJ/CPF, cidade, e-mail, prazo de guarda) só em `features/site/legal/dados-legais.ts` (`null` = "a definir" destacado). A política promete consentimento de dados de saúde no primeiro acesso: implementar na etapa 9.
+- **Páginas legais (07/12/2026)**: `/privacidade` e `/termos` (exigidas pelo Google para tirar o login OAuth de "Teste"), links no rodapé do site. Texto é RASCUNHO para revisão jurídica do Miguel; dados do controlador (nome, CNPJ/CPF, cidade, e-mail, prazo de guarda) só em `features/site/legal/dados-legais.ts` (`null` = "a definir" destacado). A política promete consentimento de dados de saúde no primeiro acesso: implementar na etapa 9. A home ganhou a seção "Portal Ludus Actius" (finalidade do app + links legais), pedida pela verificação de marca do Google; o nome do app na tela de consentimento deve ser exatamente "Ludus Actius".
 - **Não fazer commit nem push** sem o Victor pedir.
 
 ## O produto em uma frase
@@ -38,7 +38,7 @@ Portal onde o treinador (Miguel) publica a planilha semanal de cada aluno e o al
 | Planilha | Só import/export de .xlsx (layout v2 fixo). Parser isolado em TS puro |
 | Gráficos | Chart.js via ng2-charts (tela Evolução) |
 | Testes | Vitest (padrão do Angular CLI) + Testing Library; Playwright para E2E |
-| Hospedagem | Estática gratuita com fallback de SPA (Cloudflare Pages, Netlify ou similar) |
+| Hospedagem | Cloudflare Workers (static assets + Worker mínimo para rotas da SPA). Site público (`/`, `/privacidade`, `/termos`) pré-renderizado no build (`@angular/ssr`, `outputMode: static`, `app.routes.server.ts`); o resto é só navegador. Sem servidor em produção |
 
 ## Regras de ouro (resumo; detalhes em `docs/front/02-convencoes.md`)
 
