@@ -13,6 +13,16 @@ export const SITE_ROUTES: Routes = [
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
+    path: 'privacidade',
+    title: 'Política de privacidade',
+    loadComponent: () => import('./legal/privacidade.page').then((m) => m.PrivacidadePage),
+  },
+  {
+    path: 'termos',
+    title: 'Termos de uso',
+    loadComponent: () => import('./legal/termos.page').then((m) => m.TermosPage),
+  },
+  {
     path: 'sobre',
     redirectTo: '/',
     pathMatch: 'full',

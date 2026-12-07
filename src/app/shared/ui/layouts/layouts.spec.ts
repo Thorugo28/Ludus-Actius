@@ -28,6 +28,35 @@ describe('SiteLayoutComponent', () => {
     expect(screen.getByRole('link', { name: /página inicial/ })).toHaveAttribute('href', '/');
   });
 
+  it('rodapé leva à política de privacidade e aos termos (exigência do Google)', async () => {
+    await render(SiteLayoutComponent, {
+      providers: [provideRouter([]), provideAuthFake().provider],
+    });
+    const rodape = screen.getByRole('contentinfo');
+    expect(within(rodape).getByRole('link', { name: 'Política de privacidade' })).toHaveAttribute(
+      'href',
+      '/privacidade',
+    );
+    expect(within(rodape).getByRole('link', { name: 'Termos de uso' })).toHaveAttribute(
+      'href',
+      '/termos',
+    );
+  });
+
+  it('volta a rolagem do conteúdo para o topo ao trocar de página', async () => {
+    const { navigate } = await render(SiteLayoutComponent, {
+      providers: [
+        provideRouter([{ path: 'termos', component: Pagina }]),
+        provideAuthFake().provider,
+      ],
+    });
+    const main = screen.getByRole('main');
+    const scrollTo = vi.fn();
+    main.scrollTo = scrollTo;
+    await navigate('/termos');
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+  });
+
   it.each([
     ['aluno', 'Minha área', '/app'],
     ['treinador', 'Painel', '/painel/alunos'],

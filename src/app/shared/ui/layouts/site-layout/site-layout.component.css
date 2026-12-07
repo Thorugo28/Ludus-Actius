@@ -95,6 +95,21 @@
   border-top: var(--border-width-thin) solid var(--color-border-default);
 }
 
+.legais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.legais a {
+  color: var(--color-text-secondary);
+  text-underline-offset: var(--space-0-5);
+}
+
+.legais a:hover {
+  color: var(--color-text-heading);
+}
+
 .versao {
   font-variant-numeric: tabular-nums;
 }

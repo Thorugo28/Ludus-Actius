@@ -1,6 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { IsActiveMatchOptions, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  IsActiveMatchOptions,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthFacade } from '@core/auth/auth.facade';
 import { VERSAO_APP } from '@core/config/app-version';
 import { ROTAS, SECOES_SITE } from '@core/routing/route-paths';
@@ -41,4 +57,18 @@ export class SiteLayoutComponent {
   };
   protected readonly versao = VERSAO_APP;
   protected readonly ano = new Date().getFullYear();
+
+  private readonly conteudo = viewChild.required<ElementRef<HTMLElement>>('conteudo');
+
+  constructor() {
+    // A rolagem mora no .conteudo, não na janela: sem isto, ir do rodapé da home para
+    // /privacidade abriria a página já rolada até o fim. Com fragmento (#contato), quem rola é a home.
+    inject(Router)
+      .events.pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        filter((e) => !e.urlAfterRedirects.includes('#')),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.conteudo().nativeElement.scrollTo?.({ top: 0 }));
+  }
 }

@@ -1,0 +1,128 @@
+<article class="documento" aria-labelledby="termos-titulo">
+  <h1 id="termos-titulo">Termos de uso</h1>
+  <p class="atualizado">Última atualização: {{ atualizadoEm }}</p>
+
+  <p>
+    Estes termos regem o uso do site <strong>ludusactius.com.br</strong> e do portal de treinos do
+    {{ dados.marca }}. Ao entrar no portal, você concorda com eles e com a
+    <a [routerLink]="rotas.privacidade">Política de privacidade</a>.
+  </p>
+
+  <h2>1. O serviço</h2>
+  <p>
+    O {{ dados.marca }} oferece consultoria online de treinamento desportivo. Pelo portal, a Equipe
+    Ludus publica o treino semanal de cada aluno, e o aluno registra cargas, repetições e feedback,
+    com histórico e evolução. O portal é uma ferramenta de apoio à consultoria contratada; o site
+    público é apenas informativo.
+  </p>
+
+  <h2>2. Acesso e conta</h2>
+  <ul>
+    <li>
+      O acesso é só por convite da equipe e login com a conta Google cujo e-mail foi cadastrado.
+    </li>
+    <li>
+      O acesso é pessoal e intransferível. Você é responsável por manter sua conta Google segura e
+      deve nos avisar se suspeitar de uso indevido.
+    </li>
+    <li>Os dados informados devem ser verdadeiros e mantidos atualizados.</li>
+  </ul>
+
+  <h2>3. Contratação e pagamento</h2>
+  <p>
+    As condições da consultoria (valores, prazos e forma de pagamento) são combinadas diretamente
+    com a equipe, fora do portal. O portal não processa pagamentos. Se a consultoria for encerrada
+    ou suspensa, por exemplo por falta de pagamento, o aluno deixa de receber treinos novos e passa
+    a ter acesso apenas de leitura ao histórico.
+  </p>
+
+  <h2>4. Saúde e segurança</h2>
+  <div class="destaque">
+    <p>
+      Treinamento físico envolve riscos. Antes de começar, recomendamos avaliação médica. Informe à
+      equipe qualquer lesão, dor, doença, uso de medicamento ou condição que possa afetar o treino,
+      e interrompa o exercício se sentir dor ou mal-estar.
+    </p>
+  </div>
+  <ul>
+    <li>
+      Execute os exercícios com técnica adequada, em local e com equipamentos seguros, respeitando
+      seus limites.
+    </li>
+    <li>
+      O portal e a consultoria não substituem atendimento médico, fisioterapêutico ou nutricional.
+    </li>
+    <li>
+      Estimativas mostradas no portal, como a de 1RM, são referências de planejamento, não garantias
+      de desempenho.
+    </li>
+  </ul>
+
+  <h2>5. Regras de uso</h2>
+  <p>Ao usar o portal, você se compromete a não:</p>
+  <ul>
+    <li>tentar acessar dados de outros alunos ou áreas que não são suas;</li>
+    <li>compartilhar seu acesso com outras pessoas;</li>
+    <li>
+      copiar, revender ou distribuir as planilhas e os materiais recebidos, salvo para uso pessoal;
+    </li>
+    <li>prejudicar o funcionamento do portal ou usá-lo para fins ilícitos.</li>
+  </ul>
+
+  <h2>6. Propriedade intelectual</h2>
+  <p>
+    A marca {{ dados.marca }}, o site, o portal, as planilhas, a metodologia e os materiais da
+    equipe são protegidos por lei. Você recebe uma licença pessoal, não exclusiva e intransferível
+    para usá-los durante a consultoria. Os registros que você faz (cargas, repetições e feedback)
+    são seus, e você pode pedir uma cópia deles.
+  </p>
+
+  <h2>7. Disponibilidade</h2>
+  <p>
+    Trabalhamos para manter o portal disponível, mas ele pode ficar fora do ar por manutenção,
+    falhas de provedores ou de conexão. Registros feitos sem internet ficam guardados no aparelho e
+    são enviados quando a conexão volta, desde que o navegador não seja limpo antes disso. Podemos
+    mudar, incluir ou retirar funções do portal.
+  </p>
+
+  <h2>8. Encerramento</h2>
+  <p>
+    Você ou a equipe podem encerrar o acompanhamento a qualquer momento. Podemos suspender o acesso
+    de quem descumprir estes termos. Encerrado o acompanhamento, os dados seguem o que diz a
+    <a [routerLink]="rotas.privacidade">Política de privacidade</a>, inclusive o seu direito de
+    pedir a exclusão.
+  </p>
+
+  <h2>9. Responsabilidade</h2>
+  <p>
+    Respondemos pelos serviços prestados nos termos da lei, incluindo o Código de Defesa do
+    Consumidor quando aplicável. Não respondemos por danos causados por informação falsa ou omitida
+    pelo aluno, por descumprimento das orientações da equipe ou destes termos, nem por falhas de
+    serviços de terceiros fora do nosso controle (como a internet ou a conta Google do usuário).
+  </p>
+
+  <h2>10. Mudanças nos termos</h2>
+  <p>
+    Podemos atualizar estes termos. A data da versão em vigor fica no topo da página. Mudanças
+    importantes serão avisadas no portal, e continuar usando o portal depois do aviso significa
+    concordar com a nova versão.
+  </p>
+
+  <h2>11. Lei aplicável e foro</h2>
+  <p>
+    Estes termos seguem as leis brasileiras. Fica eleito o foro do domicílio do aluno para resolver
+    qualquer questão sobre eles.
+  </p>
+
+  <h2>12. Contato</h2>
+  <p>
+    Dúvidas sobre estes termos:
+    @if (mailto) {
+      <a [href]="mailto">{{ dados.emailPrivacidade }}</a>.
+    } @else {
+      <la-campo-legal [valor]="null" />.
+    }
+    Responsável: <la-campo-legal [valor]="dados.controlador" />, CNPJ/CPF
+    <la-campo-legal [valor]="dados.documento" />.
+  </p>
+</article>

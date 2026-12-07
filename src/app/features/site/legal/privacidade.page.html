@@ -1,0 +1,252 @@
+<article class="documento" aria-labelledby="privacidade-titulo">
+  <h1 id="privacidade-titulo">Política de privacidade</h1>
+  <p class="atualizado">Última atualização: {{ atualizadoEm }}</p>
+
+  <p>
+    Esta política explica como o {{ dados.marca }} trata dados pessoais no site
+    <strong>ludusactius.com.br</strong> e no portal de treinos (área do aluno e painel da equipe),
+    de acordo com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018, LGPD).
+  </p>
+  <div class="destaque">
+    <p>
+      <strong>Em resumo:</strong> usamos seus dados só para montar, acompanhar e ajustar o seu
+      treino. Não vendemos dados, não mostramos anúncios e não usamos ferramentas de rastreamento.
+      Dados de saúde (como dor, incômodo e peso corporal) só são tratados com o seu consentimento.
+    </p>
+  </div>
+
+  <h2>1. Quem é o responsável pelos seus dados</h2>
+  <p>O controlador dos dados pessoais tratados no site e no portal é:</p>
+  <ul>
+    <li><strong>Nome:</strong> <la-campo-legal [valor]="dados.controlador" /></li>
+    <li><strong>CNPJ/CPF:</strong> <la-campo-legal [valor]="dados.documento" /></li>
+    <li><strong>Cidade:</strong> <la-campo-legal [valor]="dados.cidade" /></li>
+    <li>
+      <strong>Contato para privacidade:</strong>
+      @if (mailto) {
+        <a [href]="mailto">{{ dados.emailPrivacidade }}</a>
+      } @else {
+        <la-campo-legal [valor]="null" />
+      }
+    </li>
+  </ul>
+  <p>
+    Neste documento, "nós" e "Equipe Ludus" se referem ao controlador e aos treinadores que
+    trabalham com ele.
+  </p>
+
+  <h2>2. Quais dados tratamos</h2>
+  <h3>Login com o Google</h3>
+  <p>
+    O acesso ao portal é feito só com uma conta Google. Do Google recebemos apenas o
+    <strong>nome</strong>, o <strong>e-mail</strong>, a <strong>foto do perfil</strong> e o
+    identificador da conta. Não recebemos a sua senha e não temos acesso ao seu Gmail, Drive,
+    agenda, contatos ou a qualquer outro dado da sua conta Google.
+  </p>
+  <h3>Cadastro feito pela equipe</h3>
+  <p>
+    Para convidar você, a equipe cadastra seu nome e o e-mail Google que você vai usar no login.
+    Podem ser registrados também a sua categoria de competição, o seu peso corporal e observações
+    sobre o acompanhamento.
+  </p>
+  <h3>Treinos</h3>
+  <ul>
+    <li>
+      A planilha semanal prescrita: exercícios, séries, repetições, cargas, RPE e comentários.
+    </li>
+    <li>
+      O que você registra: carga e repetições de cada série, séries feitas ou não feitas e
+      intervalos.
+    </li>
+    <li>
+      Histórico e evolução: marcas e estimativas de 1RM (carga máxima para uma repetição), objetivos
+      do ciclo, competições pedidas e resultados.
+    </li>
+    <li>
+      Planilhas importadas: quando a equipe importa uma planilha .xlsx, guardamos uma cópia do
+      conteúdo lido, para conferência e correção de erros de importação.
+    </li>
+  </ul>
+  <h3>Feedback das sessões</h3>
+  <p>
+    Satisfação, dificuldade, ritmo, se houve dor ou incômodo e comentários livres que você escrever.
+  </p>
+  <h3>Dados técnicos</h3>
+  <ul>
+    <li>
+      Registros de acesso (endereço IP, data e hora, navegador), guardados pelos provedores de
+      hospedagem e de banco de dados para segurança e funcionamento.
+    </li>
+    <li>
+      Armazenamento local do navegador, usado só para manter você conectado e para guardar registros
+      de treino que ainda não puderam ser enviados (por exemplo, sem internet na academia).
+    </li>
+  </ul>
+  <h3>Site público</h3>
+  <p>
+    O site não tem formulário. Se você falar conosco por WhatsApp, Instagram ou e-mail, a conversa
+    segue também as políticas de privacidade desses serviços.
+  </p>
+
+  <h2>3. Dados de saúde</h2>
+  <p>
+    Informações sobre dor, incômodo, peso corporal e outras que revelem a sua condição física são
+    <strong>dados pessoais sensíveis</strong> (LGPD, art. 5º, II). Nós os tratamos com base no seu
+    <strong>consentimento específico e destacado</strong> (art. 11, I), pedido no seu primeiro
+    acesso ao portal, e só para orientar e ajustar o seu treino.
+  </p>
+  <p>
+    Você pode revogar esse consentimento a qualquer momento pelo contato de privacidade. Sem ele,
+    não conseguimos acompanhar o seu treino com segurança, e o acompanhamento pelo portal é
+    encerrado. Evite escrever no feedback informações de saúde além do necessário para o treino.
+  </p>
+
+  <h2>4. Para que usamos os dados e com qual base legal</h2>
+  <ul>
+    <li>
+      <strong>Dar acesso ao portal</strong> (login, convite, controle de quem vê o quê): execução do
+      contrato de consultoria (art. 7º, V).
+    </li>
+    <li>
+      <strong>Prescrever, acompanhar e ajustar o treino</strong>, mostrar histórico e evolução,
+      importar e exportar planilhas: execução do contrato (art. 7º, V) e, para dados de saúde,
+      consentimento (art. 11, I).
+    </li>
+    <li>
+      <strong>Segurança</strong>, prevenção de fraudes e de acessos indevidos: legítimo interesse
+      (art. 7º, IX).
+    </li>
+    <li>
+      <strong>Cumprir obrigações legais</strong> e exercer direitos em processos: arts. 7º, II e VI,
+      e 11, II, "a" e "d".
+    </li>
+  </ul>
+  <p>
+    Não usamos seus dados para publicidade, não os vendemos e não tomamos decisões automatizadas
+    sobre você. Cálculos do portal, como a estimativa de 1RM, são apenas referência para a equipe.
+  </p>
+
+  <h2>5. Dados recebidos do Google</h2>
+  <p>
+    O uso e a transferência de informações recebidas das APIs do Google seguem a
+    <a
+      href="https://developers.google.com/terms/api-services-user-data-policy"
+      target="_blank"
+      rel="noopener"
+      >Política de Dados do Usuário dos Serviços de API do Google</a
+    >, incluindo os requisitos de Uso Limitado. Pedimos só as permissões básicas de identificação
+    (<em>openid</em>, <em>email</em> e <em>profile</em>) e usamos esses dados apenas para
+    identificar você no portal. Eles não são usados para publicidade, não são vendidos nem
+    repassados a terceiros, salvo aos provedores listados abaixo, para o funcionamento do portal, ou
+    quando a lei exigir.
+  </p>
+
+  <h2>6. Com quem os dados são compartilhados</h2>
+  <ul>
+    <li>
+      <strong>Equipe Ludus:</strong> os treinadores da equipe podem ver os dados dos alunos para
+      acompanhar e revisar os treinos. Cada aluno vê apenas os próprios dados.
+    </li>
+    <li>
+      <strong>Provedores que operam o serviço em nosso nome:</strong> Supabase (banco de dados e
+      autenticação, com dados guardados em servidores em São Paulo), Cloudflare (hospedagem e
+      entrega do site) e Google (login).
+    </li>
+    <li><strong>Autoridades</strong>, quando houver obrigação legal ou ordem judicial.</li>
+  </ul>
+
+  <h2>7. Transferência internacional</h2>
+  <p>
+    Supabase, Cloudflare e Google são empresas com sede no exterior, e parte do processamento (por
+    exemplo, a entrega do site e o login) pode ocorrer fora do Brasil. Essas transferências seguem o
+    art. 33 da LGPD, com as garantias contratuais oferecidas por esses provedores.
+  </p>
+
+  <h2>8. Como protegemos os dados</h2>
+  <ul>
+    <li>Conexão sempre criptografada (HTTPS).</li>
+    <li>Banco de dados com criptografia em repouso, feita pelo provedor.</li>
+    <li>
+      Regras de acesso no próprio banco: cada aluno só consegue ler e alterar os próprios dados, e
+      só a equipe acessa o painel.
+    </li>
+    <li>Acesso só por convite e login Google. Não guardamos senhas.</li>
+  </ul>
+  <p>
+    Nenhum sistema é totalmente imune a falhas. Se houver um incidente de segurança que possa causar
+    risco ou dano relevante, comunicaremos os titulares afetados e a Autoridade Nacional de Proteção
+    de Dados (ANPD), como pede o art. 48 da LGPD.
+  </p>
+
+  <h2>9. Por quanto tempo guardamos</h2>
+  <ul>
+    <li>
+      Enquanto o acompanhamento estiver ativo, guardamos todos os dados do treino para formar o seu
+      histórico.
+    </li>
+    <li>
+      Quando o acompanhamento termina, seu acesso é desativado: você continua podendo ver o seu
+      histórico, mas não recebe treinos novos. <strong>Desativar não apaga os dados.</strong> Eles
+      são guardados por <la-campo-legal [valor]="dados.prazoGuardaAposFim" /> depois do fim do
+      acompanhamento, ou até você pedir a exclusão, o que acontecer primeiro.
+    </li>
+    <li>A cópia das planilhas importadas segue o mesmo prazo do histórico.</li>
+    <li>
+      Podemos guardar por mais tempo apenas o que a lei exigir ou o necessário para exercer direitos
+      em processos.
+    </li>
+  </ul>
+  <p>
+    Pedida a exclusão, apagamos seus dados do portal. Cópias de segurança dos provedores, quando
+    existirem, são eliminadas no ciclo normal de expiração delas.
+  </p>
+
+  <h2>10. Seus direitos</h2>
+  <p>Pela LGPD (art. 18), você pode pedir a qualquer momento:</p>
+  <ul>
+    <li>confirmação de que tratamos seus dados e acesso a eles;</li>
+    <li>correção de dados incompletos, inexatos ou desatualizados;</li>
+    <li>anonimização, bloqueio ou eliminação de dados desnecessários ou excessivos;</li>
+    <li>portabilidade, com uma cópia dos seus treinos em planilha;</li>
+    <li>eliminação dos dados tratados com o seu consentimento;</li>
+    <li>informação sobre com quem compartilhamos seus dados;</li>
+    <li>revogação do consentimento.</li>
+  </ul>
+  <p>
+    Faça o pedido pelo contato de privacidade
+    @if (mailto) {
+      (<a [href]="mailto">{{ dados.emailPrivacidade }}</a
+      >).
+    } @else {
+      (<la-campo-legal [valor]="null" />).
+    }
+    Responderemos em até 15 dias. Você também pode reclamar à ANPD (<a
+      href="https://www.gov.br/anpd"
+      target="_blank"
+      rel="noopener"
+      >gov.br/anpd</a
+    >).
+  </p>
+
+  <h2>11. Menores de idade</h2>
+  <p>
+    O portal é destinado a maiores de 18 anos. Atletas menores de idade só são cadastrados com
+    autorização de pai, mãe ou responsável legal, que pode exercer os direitos desta política em
+    nome deles.
+  </p>
+
+  <h2>12. Cookies</h2>
+  <p>
+    Não usamos cookies de publicidade nem ferramentas de análise de navegação. Usamos apenas o
+    armazenamento local do navegador necessário para o login e para guardar registros ainda não
+    enviados.
+  </p>
+
+  <h2>13. Mudanças nesta política</h2>
+  <p>
+    Podemos atualizar esta política. A data da versão em vigor fica no topo da página. Mudanças
+    importantes serão avisadas no portal.
+  </p>
+
+  <p>Veja também os <a [routerLink]="rotas.termos">Termos de uso</a>.</p>
+</article>

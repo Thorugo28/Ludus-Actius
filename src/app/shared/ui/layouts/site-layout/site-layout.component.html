@@ -23,7 +23,7 @@
   </div>
 </header>
 
-<main id="conteudo" class="conteudo" tabindex="-1">
+<main #conteudo id="conteudo" class="conteudo" tabindex="-1">
   <div class="pagina">
     <router-outlet />
   </div>
@@ -31,7 +31,10 @@
   <footer class="rodape">
     <div class="faixa rodape-faixa">
       <span>© {{ ano }} Ludus Actius · MMXIV</span>
-      <span>Política de privacidade (em breve)</span>
+      <nav class="legais" aria-label="Documentos">
+        <a [routerLink]="rotas.privacidade">Política de privacidade</a>
+        <a [routerLink]="rotas.termos">Termos de uso</a>
+      </nav>
       <span class="versao">v{{ versao }}</span>
     </div>
   </footer>

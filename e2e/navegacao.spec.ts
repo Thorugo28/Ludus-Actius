@@ -33,6 +33,21 @@ test.describe('site público', () => {
     await expect(page.getByRole('heading', { name: 'Faça parte do Ludus!' })).toBeInViewport();
   });
 
+  test('rodapé abre a política de privacidade e os termos, no topo da página', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('footer').getByRole('link', { name: 'Política de privacidade' }).click();
+    await expect(page).toHaveURL(/\/privacidade$/);
+    await expect(page).toHaveTitle(/Política de privacidade/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Política de privacidade' }),
+    ).toBeInViewport();
+
+    await page.locator('footer').getByRole('link', { name: 'Termos de uso' }).click();
+    await expect(page).toHaveURL(/\/termos$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Termos de uso' })).toBeInViewport();
+    await expect(page.locator('body')).not.toContainText(/Miguel|Guilherme/);
+  });
+
   test('endereços antigos: /contato leva à seção e /sobre à home', async ({ page }) => {
     await page.goto('/contato');
     await expect(page).toHaveURL(/\/#contato$/);

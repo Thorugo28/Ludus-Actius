@@ -4,6 +4,9 @@ export const ROTAS = {
   /** Endereços antigos: /sobre vai para a home, /contato para a seção (SECOES_SITE). */
   sobre: '/sobre',
   contato: '/contato',
+  /** Páginas legais (exigidas pelo Google para o login OAuth em produção). */
+  privacidade: '/privacidade',
+  termos: '/termos',
   entrar: '/entrar',
   authCallback: '/auth/callback',
   acessoNegado: '/acesso-negado',
