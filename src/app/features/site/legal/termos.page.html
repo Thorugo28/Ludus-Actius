@@ -122,7 +122,10 @@
     } @else {
       <la-campo-legal [valor]="null" />.
     }
-    Responsável: <la-campo-legal [valor]="dados.controlador" />, CNPJ/CPF
-    <la-campo-legal [valor]="dados.documento" />.
+    Responsável: <la-campo-legal [valor]="dados.controlador" />
+    @if (dados.documento) {
+      , CNPJ/CPF {{ dados.documento }}
+    }
+    .
   </p>
 </article>

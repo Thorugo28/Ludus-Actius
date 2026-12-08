@@ -50,10 +50,12 @@ describe('páginas legais', () => {
     ['privacidade', PrivacidadePage],
     ['termos', TermosPage],
   ] as [string, Type<unknown>][])(
-    'nunca citam treinador por nome (regra do CREF): %s',
+    'só citam nome de pessoa como controlador dos dados (regra do CREF): %s',
     async (_nome, pagina) => {
       const { container } = await render(pagina, { providers: [provideRouter([])] });
-      expect(container.textContent).not.toMatch(/Miguel|Guilherme|Pita|Gortz/i);
+      // O nome do controlador é exigência da LGPD; fora dele, nenhum treinador por nome.
+      const texto = (container.textContent ?? '').replaceAll(DADOS_LEGAIS.controlador ?? '', '');
+      expect(texto).not.toMatch(/Miguel|Guilherme|Pita|Gortz/i);
     },
   );
 });

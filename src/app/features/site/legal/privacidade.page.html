@@ -19,7 +19,9 @@
   <p>O controlador dos dados pessoais tratados no site e no portal é:</p>
   <ul>
     <li><strong>Nome:</strong> <la-campo-legal [valor]="dados.controlador" /></li>
-    <li><strong>CNPJ/CPF:</strong> <la-campo-legal [valor]="dados.documento" /></li>
+    @if (dados.documento) {
+      <li><strong>CNPJ/CPF:</strong> {{ dados.documento }}</li>
+    }
     <li><strong>Cidade:</strong> <la-campo-legal [valor]="dados.cidade" /></li>
     <li>
       <strong>Contato para privacidade:</strong>

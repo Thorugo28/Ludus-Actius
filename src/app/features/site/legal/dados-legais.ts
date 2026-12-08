@@ -12,15 +12,15 @@ export const DADOS_LEGAIS: DadosLegais = {
   /** Como o serviço é chamado nos textos. */
   marca: 'Ludus Actius',
   /** Nome empresarial ou nome do responsável (controlador, LGPD art. 5º, VI). */
-  controlador: null,
-  /** CNPJ ou CPF do controlador. */
+  controlador: 'Miguel Pita',
+  /** CNPJ ou CPF do controlador. `null` = linha some das páginas (CPF não vai a público). */
   documento: null,
   /** E-mail para pedidos sobre dados pessoais (canal do titular, LGPD art. 18 e 41). */
-  emailPrivacidade: null,
+  emailPrivacidade: 'consultorialudusactius@gmail.com',
   /** Cidade/UF, para endereço do controlador. */
   cidade: null,
   /** Por quanto tempo o histórico fica guardado depois do fim do acompanhamento. Sugestão: '5 anos'. */
-  prazoGuardaAposFim: null,
+  prazoGuardaAposFim: '1 ano',
   /** Data da versão em vigor (AAAA-MM-DD). Trocar sempre que o texto mudar. */
   atualizadoEm: '2026-12-07',
 };
